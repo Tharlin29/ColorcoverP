@@ -3,15 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Mobile-Friendly A4 3-Column Brochure Maker</title>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;600;700&display=swap" rel="stylesheet">
+<title>Mobile A4 3-Column Brochure & Chord Sheet Maker</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;600;700&family=Noto+Serif+Myanmar:wght@400;700&family=Padauk:wght@400;700&display=swap" rel="stylesheet">
 <style>
   :root {
     --primary: #1e3a8a;
-    --primary-light: #eff6ff;
     --accent: #10b981;
     --border: #cbd5e1;
     --bg: #f1f5f9;
+    --sheet-font: 'Pyidaungsu', 'Noto Sans Myanmar', sans-serif;
   }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -40,16 +40,8 @@
     flex-shrink: 0;
   }
 
-  .app-title {
-    font-size: 13px;
-    font-weight: 700;
-    white-space: nowrap;
-  }
-
-  .top-actions {
-    display: flex;
-    gap: 6px;
-  }
+  .app-title { font-size: 13px; font-weight: 700; white-space: nowrap; }
+  .top-actions { display: flex; gap: 6px; }
 
   .btn {
     border: none;
@@ -71,7 +63,7 @@
   /* TOP SECTION: MINI LIVE PREVIEW */
   .preview-section {
     background: #334155;
-    padding: 8px 10px 12px 10px;
+    padding: 6px 10px 10px 10px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -82,7 +74,7 @@
   .preview-caption {
     color: #e2e8f0;
     font-size: 11px;
-    margin-bottom: 6px;
+    margin-bottom: 5px;
     text-align: center;
     width: 100%;
   }
@@ -108,11 +100,10 @@
     position: absolute;
     top: 0;
     left: 0;
+    font-family: var(--sheet-font);
   }
 
-  .a4-sheet.hidden-sheet {
-    display: none;
-  }
+  .a4-sheet.hidden-sheet { display: none; }
 
   .column {
     padding: 0 7mm;
@@ -135,6 +126,7 @@
     padding: 3px 8px;
     border-radius: 4px;
     font-weight: bold;
+    font-family: sans-serif;
   }
   .column.overflow-alert .overflow-badge { display: block; }
   .column:not(:last-child) { border-right: 1px dashed #94a3b8; }
@@ -147,15 +139,42 @@
     border-bottom: 1.5px solid #334155;
     padding-bottom: 5px;
     margin-bottom: 8px;
+    white-space: pre-wrap;
   }
 
   .col-content {
     font-size: 11.5px;
     line-height: 1.65;
-    white-space: pre-wrap;
     word-wrap: break-word;
     text-align: left;
     color: #1e293b;
+  }
+
+  .col-content.all-bold { font-weight: 700; }
+
+  /* Key Chord Above Text Styling */
+  .lyric-line {
+    min-height: 1.4em;
+    margin-bottom: 2px;
+  }
+  .lyric-line.has-chord {
+    padding-top: 1.15em;
+    line-height: 1.85;
+  }
+  .chord-anchor {
+    position: relative;
+    display: inline-block;
+  }
+  .chord-tag {
+    position: absolute;
+    top: -1.18em;
+    left: 0;
+    font-size: 0.88em;
+    font-weight: 700;
+    color: #b91c1c;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    white-space: nowrap;
+    letter-spacing: 0.2px;
   }
 
   .cover-box {
@@ -176,6 +195,7 @@
     border-bottom: 1.5px solid #1e293b;
     padding-bottom: 8px;
     margin-bottom: 10px;
+    white-space: pre-wrap;
   }
 
   /* BOTTOM SECTION: MAKER EDITOR */
@@ -187,7 +207,6 @@
     overflow: hidden;
   }
 
-  /* Front / Back Page Switcher Buttons */
   .page-switcher {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -199,7 +218,7 @@
 
   .page-tab {
     border: none;
-    padding: 9px 6px;
+    padding: 8px 6px;
     border-radius: 6px;
     font-family: inherit;
     font-size: 13px;
@@ -207,37 +226,62 @@
     cursor: pointer;
     background: transparent;
     color: #475569;
-    transition: 0.2s;
+  }
+  .page-tab.active { background: #ffffff; color: var(--primary); box-shadow: 0 1px 4px rgba(0,0,0,0.12); }
+
+  /* Formatting Toolbar (Font Design, Size, Bold, Chord Helper) */
+  .format-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    background: #eff6ff;
+    border-bottom: 1px solid #bfdbfe;
+    overflow-x: auto;
+    flex-shrink: 0;
   }
 
-  .page-tab.active {
-    background: #ffffff;
-    color: var(--primary);
-    box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+  .fmt-select, .fmt-num {
+    padding: 4px 6px;
+    border: 1px solid #93c5fd;
+    border-radius: 5px;
+    font-family: inherit;
+    font-size: 12px;
+    background: white;
+    color: #1e293b;
   }
+  .fmt-num { width: 52px; }
 
-  /* Column Switcher Pills + Font Size Control */
+  .fmt-btn {
+    border: 1px solid #93c5fd;
+    background: white;
+    color: #1e3a8a;
+    padding: 4px 8px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .fmt-btn.active { background: #1e3a8a; color: white; border-color: #1e3a8a; }
+  .fmt-btn.chord-btn { background: #fef2f2; color: #b91c1c; border-color: #fca5a5; }
+
   .sub-toolbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 8px 12px;
+    padding: 6px 10px;
     background: #f8fafc;
     border-bottom: 1px solid var(--border);
     gap: 6px;
     flex-shrink: 0;
-    flex-wrap: wrap;
   }
 
-  .col-pills {
-    display: flex;
-    gap: 4px;
-  }
-
+  .col-pills { display: flex; gap: 4px; }
   .col-pill {
     border: 1px solid var(--border);
     background: white;
-    padding: 5px 10px;
+    padding: 4px 10px;
     border-radius: 16px;
     font-family: inherit;
     font-size: 12px;
@@ -245,61 +289,30 @@
     color: #475569;
     cursor: pointer;
   }
+  .col-pill.active { background: var(--primary); color: white; border-color: var(--primary); }
 
-  .col-pill.active {
-    background: var(--primary);
-    color: white;
-    border-color: var(--primary);
-  }
+  .editor-body { flex: 1; overflow-y: auto; padding: 10px; }
+  .editor-card { display: none; flex-direction: column; gap: 8px; height: 100%; }
+  .editor-card.active { display: flex; }
 
-  .style-mini-controls {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 12px;
-  }
-
-  .editor-body {
-    flex: 1;
-    overflow-y: auto;
-    padding: 12px;
-  }
-
-  .editor-card {
-    display: none;
-    flex-direction: column;
-    gap: 10px;
-    height: 100%;
-  }
-
-  .editor-card.active {
-    display: flex;
-  }
-
-  .field-label {
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--primary);
-  }
-
+  .field-label { font-size: 11.5px; font-weight: 700; color: var(--primary); }
   .text-input {
     width: 100%;
-    padding: 10px;
+    padding: 8px 10px;
     border: 1px solid var(--border);
     border-radius: 8px;
     font-family: inherit;
-    font-size: 14px;
+    font-size: 13.5px;
   }
-
   .text-area {
     width: 100%;
     flex: 1;
-    min-height: 160px;
+    min-height: 145px;
     padding: 10px;
     border: 1px solid var(--border);
     border-radius: 8px;
     font-family: inherit;
-    font-size: 14px;
+    font-size: 13.5px;
     line-height: 1.6;
     resize: none;
   }
@@ -314,7 +327,6 @@
     flex-direction: column;
   }
   .modal-overlay.active { display: flex; }
-
   .modal-header {
     background: #0f172a;
     color: white;
@@ -324,7 +336,6 @@
     justify-content: space-between;
     border-bottom: 1px solid #334155;
   }
-
   .modal-body {
     flex: 1;
     overflow: auto;
@@ -335,7 +346,7 @@
     gap: 20px;
   }
 
-  /* PRINT STYLES (Prints both Front & Back Pages cleanly) */
+  /* PRINT STYLES */
   @media print {
     @page { size: A4 landscape; margin: 0; }
     body { background: white; height: auto; overflow: visible; display: block; }
@@ -359,15 +370,13 @@
       page-break-after: always;
       break-after: page;
     }
-    .a4-sheet:last-child {
-      page-break-after: auto;
-      break-after: auto;
-    }
+    .a4-sheet:last-child { page-break-after: auto; break-after: auto; }
     .column.overflow-alert { outline: none !important; background: transparent !important; }
+    .chord-tag { color: #000000 !important; } /* Crisp black chords when printing */
   }
 </style>
 </head>
-  <body>
+<body>
 
   <!-- Top App Bar -->
   <div class="top-navbar">
@@ -429,7 +438,8 @@
       </div>
 
     </div>
-  </div>  <!-- BOTTOM AREA: Mobile-Friendly Maker Editor -->
+  </div>
+    <!-- BOTTOM AREA: Mobile-Friendly Maker Editor -->
   <div class="maker-section">
     
     <!-- Front Page / Back Page Toggle Buttons -->
@@ -438,18 +448,31 @@
       <button class="page-tab" id="tabBack" onclick="switchPage('back')">📄 Back Page (နောက်ကျော)</button>
     </div>
 
-    <!-- Column Selector & Font Size -->
+    <!-- Font Design, Size, Bold & Chord Insert Bar -->
+    <div class="format-toolbar">
+      <select id="fontDesignSelect" class="fmt-select" onchange="updateStyle()" title="Font Design">
+        <option value="'Pyidaungsu', 'Noto Sans Myanmar', sans-serif">Font: Pyidaungsu</option>
+        <option value="'Padauk', sans-serif">Font: Padauk (ပိတောက်)</option>
+        <option value="'Noto Serif Myanmar', serif">Font: Serif (စာပေဒီဇိုင်း)</option>
+      </select>
+
+      <input type="number" id="fontSizeControl" class="fmt-num" value="11.5" step="0.5" min="8" max="18" onchange="updateStyle()" title="Font Size">
+
+      <button class="fmt-btn" id="btnAllBold" onclick="toggleAllBold()" title="စာသားအားလုံး အထူလုပ်ရန်">B (All)</button>
+      <button class="fmt-btn" onclick="insertTag('**', '**')" title="ရွေးထားသော စာသားကို Bold လုပ်ရန်">**Bold**</button>
+      <button class="fmt-btn chord-btn" onclick="insertChordPrompt()" title="စာသားအပေါ် Key Chord တင်ရန်">+ [Chord]</button>
+    </div>
+
+    <!-- Column Selector & Fold Line -->
     <div class="sub-toolbar">
       <div class="col-pills">
         <button class="col-pill active" id="pill1" onclick="switchCol(1)">Col 1 (ဘယ်)</button>
         <button class="col-pill" id="pill2" onclick="switchCol(2)">Col 2 (အလယ်)</button>
         <button class="col-pill" id="pill3" onclick="switchCol(3)">Col 3 (ညာ/ဖုံး)</button>
       </div>
-      <div class="style-mini-controls">
-        <span>စာလုံး:</span>
-        <input type="number" id="fontSizeControl" value="11.5" step="0.5" min="8" max="18" style="width: 48px; padding: 3px; border-radius: 4px; border: 1px solid #cbd5e1;" onchange="updateStyle()">
-        <label><input type="checkbox" id="foldLineCheck" checked onchange="updateStyle()"> မျဉ်း</label>
-      </div>
+      <label style="font-size: 12px; display: flex; align-items: center; gap: 4px;">
+        <input type="checkbox" id="foldLineCheck" checked onchange="updateStyle()"> ခေါက်မျဉ်း
+      </label>
     </div>
 
     <!-- Editor Inputs -->
@@ -459,7 +482,7 @@
       <div class="editor-card active" id="card_front_1">
         <div class="field-label">Front Page — Column 1 (ဘယ်ဘက် - အတွင်းခေါက်)</div>
         <input type="text" class="text-input" id="f1_title" placeholder="ခေါင်းစဉ်ထည့်ပါ..." oninput="sync()">
-        <textarea class="text-area" id="f1_body" placeholder="စာသားများ ရိုက်ထည့်ပါ..." oninput="sync()"></textarea>
+        <textarea class="text-area" id="f1_body" placeholder="စာသားများ ရိုက်ထည့်ပါ... (ဥပမာ- [C]လောကဝမ်း[G]မြောက်)" oninput="sync()"></textarea>
       </div>
 
       <div class="editor-card" id="card_front_2">
@@ -478,19 +501,19 @@
       <div class="editor-card" id="card_back_1">
         <div class="field-label">Back Page — Column 1 (အတွင်းဘက် ဘယ်ခြမ်း)</div>
         <input type="text" class="text-input" id="b1_title" placeholder="ခေါင်းစဉ်ထည့်ပါ..." oninput="sync()">
-        <textarea class="text-area" id="b1_body" placeholder="သီချင်းစာသား / အကြောင်းအရာ..." oninput="sync()"></textarea>
+        <textarea class="text-area" id="b1_body" placeholder="သီချင်းစာသားနှင့် [C] [Am] ကော့ဒ်များ ထည့်ပါ..." oninput="sync()"></textarea>
       </div>
 
       <div class="editor-card" id="card_back_2">
         <div class="field-label">Back Page — Column 2 (အတွင်းဘက် အလယ်ခြမ်း)</div>
         <input type="text" class="text-input" id="b2_title" placeholder="ခေါင်းစဉ်ထည့်ပါ..." oninput="sync()">
-        <textarea class="text-area" id="b2_body" placeholder="သီချင်းစာသား / အကြောင်းအရာ..." oninput="sync()"></textarea>
+        <textarea class="text-area" id="b2_body" placeholder="သီချင်းစာသားနှင့် [C] [Am] ကော့ဒ်များ ထည့်ပါ..." oninput="sync()"></textarea>
       </div>
 
       <div class="editor-card" id="card_back_3">
         <div class="field-label">Back Page — Column 3 (အတွင်းဘက် ညာခြမ်း)</div>
         <input type="text" class="text-input" id="b3_title" placeholder="ခေါင်းစဉ်ထည့်ပါ..." oninput="sync()">
-        <textarea class="text-area" id="b3_body" placeholder="သီချင်းစာသား / အကြောင်းအရာ..." oninput="sync()"></textarea>
+        <textarea class="text-area" id="b3_body" placeholder="သီချင်းစာသားနှင့် [C] [Am] ကော့ဒ်များ ထည့်ပါ..." oninput="sync()"></textarea>
       </div>
 
     </div>
@@ -507,95 +530,140 @@
     </div>
     <div class="modal-body" id="modalPreviewBody"></div>
   </div>
-    <script>
+  <script>
   let activePage = 'front';
   let activeCol = 1;
+  let isAllBold = false;
 
   const sampleData = {
     f1_title: "လောကဝမ်းမြောက်ဘုရားကြွလာ",
-    f1_body: `၁) လောကဝမ်းမြောက်ဘုရားကြွလာ၊ မြေကြီးဘုရင်ခံယူ၊
-နှလုံးခပ်သိမ်းနေရာပြင်ထား၊ ကမ္ဘာမြေမိုးဧကျူး၊
-ကမ္ဘာမြေမိုးဧကျူး၊ ကမ္ဘာ ကမ္ဘာမြေမိုးဧကျူး။
+    f1_body: `**၁)** [C]လောကဝမ်းမြောက်[F]ဘုရားကြွ[C]လာ၊ မြေကြီး[G7]ဘုရင်ခံ[C]ယူ၊
+နှလုံးခပ်သိမ်းနေရာပြင်ထား၊ ကမ္ဘာ[G]မြေမိုးဧ[C]ကျူး၊
+ကမ္ဘာမြေမိုးဧကျူး၊ ကမ္ဘာ ကမ္ဘာ[G7]မြေမိုးဧ[C]ကျူး။
 
-၂) မြေကြီးဝမ်းမြောက်၊ ယေရှုစိုးစံ၊ လူများသီချင်းဆိုစေ။
+**၂)** [C]မြေကြီးဝမ်းမြောက်၊ [F]ယေရှုစိုး[C]စံ၊ လူများ[G7]သီချင်းဆို[C]စေ။
 လယ်ပြင်ပင်လယ်၊ ကျောက်တောင်အသံ၊
-ပြန်၍မြည်ကြကုန်လေ။
+ပြန်၍[G]မြည်ကြကုန်[C]လေ။
 
-၃) နောက်နောင်အပြစ်ဒုက္ခမပွား၊ ဆူးပင်မနှောင့်ယှက်ပြီ၊
+**၃)** နောက်နောင်အပြစ်ဒုက္ခမပွား၊ ဆူးပင်မနှောင့်ယှက်ပြီ၊
 အမင်္ဂလာမှမင်္ဂလာ၊ ထုတ်ဖော်အောင်ကြွလာသည်။
-
-၄) သမ္မာတရားဆုကျေးဇူးဖြင့်၊ လောကအုပ်ချုပ်မူ၏၊
-မေတ္တာတော်ဘုန်းတန်ခိုး သန့်ရှင်း လူတိုင်းကိုသိစေသည်။
-အာမင်။`,
+**အာမင်။**`,
 
     f2_title: "ကျမ်းစာအပြန်အလှန်ဖတ်ရွတ်ခြင်း\n(ဖိလိပ္ပိသြဝါဒစာ ၄:၄-၉)",
-    f2_body: `သခင်ဘုရား၌ အစဉ်မပြတ်ဝမ်းမြောက်ခြင်းရှိကြလော့။ တဖန်ငါဆိုသည်ကား၊ ဝမ်းမြောက်ကြလော့။
+    f2_body: `သခင်ဘုရား၌ အစဉ်မပြတ်ဝမ်းမြောက်ခြင်းရှိကြလော့။ တဖန်ငါဆိုသည်ကား၊ **ဝမ်းမြောက်ကြလော့။**
 
 လူအပေါင်းတို့ရှေ့၌ သင်တို့၏ဖြည်းညှင်းခြင်းသဘောကို ထင်ရှားစေကြလော့။ သခင်ဘုရားသည် အနီးအပါး၌ရှိတော်မူ၏။
 
-အဘယ်အမှုကိုမျှ စိုးရိမ်ခြင်းမရှိဘဲ အရာရာ၌ ကျေးဇူးတော်ကိုချီးမွမ်းခြင်းနှင့်တကွ ဆုတောင်းပဌနာပြုသောအားဖြင့် သင်တို့တောင်းပန်လိုသောအရာများတို့ကို ဘုရားသခင်အား ကြားလျှောက်ကြလော့။
-
-ထိုသို့ပြုလျှင် အဘယ်သူမျှကြံ၍မမီနိုင်သော ဘုရားသခင်၏ငြိမ်သက်ခြင်းသည် ယေရှုခရစ်အားဖြင့် သင်တို့၏စိတ်နှလုံးတို့ကို စောင့်မလိမ့်မည်။`,
+အဘယ်အမှုကိုမျှ စိုးရိမ်ခြင်းမရှိဘဲ အရာရာ၌ ကျေးဇူးတော်ကိုချီးမွမ်းခြင်းနှင့်တကွ ဆုတောင်းပဌနာပြုသောအားဖြင့် သင်တို့တောင်းပန်လိုသောအရာများတို့ကို ဘုရားသခင်အား ကြားလျှောက်ကြလော့။`,
 
     f3_title: "သံလွင်တောင်အသင်းတော်\nဝတ်ပြုကိုးကွယ်ခြင်းအစီအစဉ်",
-    f3_body: `သဘာပတိ = ဆရာသန်းဟိန်း
+    f3_body: `**သဘာပတိ** = ဆရာသန်းဟိန်း
 
-၁။ ဆုတောင်းခြင်း = သဘာပတိ
-၂။ ဓမ္မသီချင်း = အမှတ်စဉ် (၁)
-   (အားလုံးမတ်တပ်ရပ်ရွတ်ဆိုရန်)
-၃။ တမန်တော်တို့၏ယုံကြည်ချက်
-၄။ ကျမ်းစာအပြန်အလှန်ဖတ်ရွတ်ရန် = ဖိလိပ္ပိ ၄:၄-၉
-၅။ အဖွင့်ဆုတောင်းခြင်း = မနော်အဲဝါး
-၆။ အလှူငွေကောက်ခံခြင်းနှင့် ဂုဏ်တော်ချီးမွမ်းခြင်း = လူငယ်အဖွဲ့
-၇။ ဒေသနာကျမ်းစာဖတ်ကြားခြင်း
-၈။ ဒေသနာဝေငှခြင်း = ဆရာသန်းဟိန်း
-၉။ ပွဲတော်မင်္ဂလာပေးခြင်း = ဆရာသန်းဟိန်း
-၁၀။ ဓမ္မသီချင်း = အမှတ်စဉ် (၂)
-၁၁။ ကောင်းကြီးမင်္ဂလာပေးခြင်း = ဆရာဦးသန်းဟိန်း`,
+**၁။** ဆုတောင်းခြင်း = သဘာပတိ
+**၂။** ဓမ္မသီချင်း = အမှတ်စဉ် (၁)
+**၃။** တမန်တော်တို့၏ယုံကြည်ချက်
+**၄။** ကျမ်းစာအပြန်အလှန်ဖတ်ရွတ်ရန် = ဖိလိပ္ပိ ၄:၄-၉
+**၅။** အဖွင့်ဆုတောင်းခြင်း = မနော်အဲဝါး
+**၆။** အလှူငွေကောက်ခံခြင်း = လူငယ်အဖွဲ့
+**၇။** ဒေသနာကျမ်းစာဖတ်ကြားခြင်း
+**၈။** ဒေသနာဝေငှခြင်း = ဆရာသန်းဟိန်း
+**၉။** ပွဲတော်မင်္ဂလာပေးခြင်း = ဆရာသန်းဟိန်း
+**၁၀။** ဓမ္မသီချင်း = အမှတ်စဉ် (၂)
+**၁၁။** ကောင်းကြီးမင်္ဂလာပေးခြင်း = ဆရာဦးသန်းဟိန်း`,
 
     b1_title: "ခရစ္စမတ်ရက်မြတ်",
-    b1_body: `V1: ဆောင်းနှင်းမြူတွေကြားထဲ သီချင်းလေးသီဆိုရင်းနဲ့
-ချစ်တဲ့ညီအစ်ကိုအပေါင်းအသင်းများဆီကွယ်
-မေတ္တာတွေအပြည့်နဲ့ချစ်ကြင်နာကြမယ်
-ခရစ္စမတ်ရက်မြတ် ဒီအချိန်လေးထဲဝယ်
+    b1_body: `**V1:** [G]ဆောင်းနှင်းမြူတွေ[Em]ကြားထဲ [C]သီချင်းလေးသီ[D]ဆိုရင်းနဲ့
+[G]ချစ်တဲ့ညီအစ်ကို[Em]အပေါင်းအသင်း[C]များဆီ[D]ကွယ်
+[C]မေတ္တာတွေအ[D]ပြည့်နဲ့[Bm]ချစ်ကြင်နာကြ[Em]မယ်
+ခရစ္စမတ်ရက်[C]မြတ် ဒီအ[D]ချိန်လေးထဲ[G]ဝယ်
 
-Cho: ဒီလိုခရစ္စမတ်နေ့လေးကိုမမေ့နဲ့ဦး
-တို့ရဲ့အရှင်ခရစ်တော်ဖွားမြင်လာတဲ့နေ့
-တို့များဆုံတွေ့ကာ သီချင်းလေးအတူဆိုမယ်
-ယေရှုခရစ်ဖွားမြင်လာတာ တို့အတွက်လေ
-
---- နှုတ်ဆက်သီချင်း ---
-V1: ဒီဇင်ဘာရဲ့ ညချမ်းလေးမှာ ဆုံတယ် တစ်ခါ
-ပြန်ပြီးခွဲခွာရတယ် အို..အဆွေရယ် နှုတ်ဆက်ခဲ့ပါတယ်
-ပျော်ရွှင်စွာရယ် မိသားစုနဲ့ အတူတူပျော်မယ် နှစ်တိုင်းပဲ
-သီဆိုနေရင်း နှုတ်ဆက်ခဲ့ပါတယ်`,
+**Cho:** ဒီလို[C]ခရစ္စမတ်နေ့လေး[D]ကိုမမေ့နဲ့[G]ဦး
+တို့ရဲ့[C]အရှင်ခရစ်တော်[D]ဖွားမြင်လာတဲ့[G]နေ့
+တို့များ[C]ဆုံတွေ့ကာ [D]သီချင်းလေးအ[Bm]တူဆို[Em]မယ်
+ယေရှု[C]ခရစ်ဖွားမြင်လာ[D]တာ တို့အတွက်[G]လေ`,
 
     b2_title: "ပျော်ပါစေခရစ္စမတ်စ်",
-    b2_body: `ခရစ္စမတ်စ်မှာ ပျော်ပါစေ စိတ်ချမ်းမြေ့ကြပါစေ
-အေးစက်လွန်းတဲ့ဆောင်းရာသီ သခင်မွေးနေ့ ရောက်ခဲ့ပြီ
-နားထဲမှာ ချိုမြိန်တဲ့ ခရစ္စမတ်စ်သီချင်းသံလေး
-ကြားမိသူတိုင်း ရှုပ်ထွေးစိတ်တွေ ဖြေပျောက်သွားစေမယ်
+    b2_body: `[C]ခရစ္စမတ်စ်မှာ ပျော်ပါစေ [Am]စိတ်ချမ်းမြေ့ကြပါစေ
+[F]အေးစက်လွန်းတဲ့ဆောင်းရာသီ [G]သခင်မွေးနေ့ ရောက်ခဲ့ပြီ
+[C]နားထဲမှာ ချိုမြိန်တဲ့ [Am]ခရစ္စမတ်စ်သီချင်းသံလေး
+[F]ကြားမိသူတိုင်း ရှုပ်ထွေးစိတ်တွေ [G]ဖြေပျောက်သွားစေ[C]မယ်
 
-ပျော်ပါစေဒီခရစ္စမတ်စ်မှာ အားလုံးပျော်ပါစေ ပျော်ပါစေ
+**Cho:** ပျော်ပါစေဒီခရစ္စမတ်စ်မှာ အားလုံးပျော်ပါစေ ပျော်ပါစေ
 ဒီဆောင်းညမှာငြိမ်းချမ်းနိုင်ပါစေ
 အမိုက်မှောင်ကမ္ဘာကြီးထဲ မေတ္တာရဲ့အလင်းနဲ့
 သခင်ရဲ့အချစ်နဲ့ လူတိုင်းပျော်ပါစေ`,
 
     b3_title: "လူတိုင်းအတွက်",
-    b3_body: `V1: ဒီဇင်ဘာနှင်းများကျနေချိန်လေးမှာ
-သိမ်ငယ်စွာလူ့အဖြစ်ခံယူကာ ဘယ်သူမဆို
-သူ့ရဲ့မေတ္တာခံစားကာ ရင်ခွင်မှာ အချစ်တို့ဝေခဲ့တာ
+    b3_body: `**V1:** [D]ဒီဇင်ဘာနှင်းများ[Bm]ကျနေချိန်လေးမှာ
+[G]သိမ်ငယ်စွာလူ့အဖြစ်[A]ခံယူကာ ဘယ်သူမဆို
+[D]သူ့ရဲ့မေတ္တာ[Bm]ခံစားကာ ရင်ခွင်မှာ [G]အချစ်တို့ဝေ[A]ခဲ့တာ
 
-V2: ဂုဏ်တွေကိုနှိမ့်မြင့်လို့ရယ်သူမခွဲပါ
-လူတွေကိုဝမ်းမြောက်ပျော်ရွှင်ဖို့
-ကြင်နာကိုနှလုံးသားထဲခံယူလိုက်ပါ
-သာယာနေ ဆောင်းရဲ့ညလေးမှာ
-
-Cho: ဒီလိုအချစ်မျိုးမှာ ရင်ထဲနူးညံ့ကာ
-ကမ္ဘာမြေတခွင်လုံးမှာ အချစ်များခိုဝင်စီး
-ခုံမင်နေလိုက်ပါ တစ်ခုသောဆောင်းညဟာ
-ခရစ္စမတ် လူတိုင်းအတွက်ပါ`
+**Cho:** ဒီလို[G]အချစ်မျိုးမှာ [A]ရင်ထဲနူးညံ့[D]ကာ
+ကမ္ဘာမြေ[G]တခွင်လုံးမှာ [A]အချစ်များခိုဝင်[D]စီး
+ခုံမင်[G]နေလိုက်ပါ တစ်ခု[A]သောဆောင်းညဟာ
+ခရစ္စမတ် [G]လူတိုင်းအ[A]တွက်[D]ပါ`
   };
+
+  function escapeHTML(str) {
+    return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  // Parse **Bold** and [Chord] above lyrics
+  function formatRichText(rawText) {
+    if (!rawText) return '';
+    const lines = rawText.split('\n');
+    return lines.map(line => {
+      if (line.trim() === '') return '<div class="lyric-line">&nbsp;</div>';
+      const hasChord = /\[([^\]]+)\]/.test(line);
+      let safe = escapeHTML(line);
+
+      // Convert **text** to <strong>text</strong>
+      safe = safe.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+
+      // Convert [Chord] so it floats neatly above the following character
+      safe = safe.replace(/\[([^\]]+)\]/g, '<span class="chord-anchor"><span class="chord-tag">$1</span></span>');
+
+      return `<div class="lyric-line ${hasChord ? 'has-chord' : ''}">${safe}</div>`;
+    }).join('');
+  }
+
+  function getActiveTextarea() {
+    const prefix = activePage === 'front' ? 'f' : 'b';
+    return document.getElementById(`${prefix}${activeCol}_body`);
+  }
+
+  function insertTag(openTag, closeTag) {
+    const ta = getActiveTextarea();
+    const start = ta.selectionStart;
+    const end = ta.selectionEnd;
+    const selected = ta.value.substring(start, end) || 'စာသား';
+    ta.value = ta.value.substring(0, start) + openTag + selected + closeTag + ta.value.substring(end);
+    ta.focus();
+    ta.setSelectionRange(start + openTag.length, start + openTag.length + selected.length);
+    sync();
+  }
+
+  function insertChordPrompt() {
+    const chord = prompt("ထည့်သွင်းလိုသော Key Chord အမည် ရိုက်ပါ (ဥပမာ: C, Am, G7, F#m):", "C");
+    if (chord && chord.trim() !== '') {
+      const ta = getActiveTextarea();
+      const start = ta.selectionStart;
+      const tag = `[${chord.trim()}]`;
+      ta.value = ta.value.substring(0, start) + tag + ta.value.substring(start);
+      ta.focus();
+      ta.setSelectionRange(start + tag.length, start + tag.length);
+      sync();
+    }
+  }
+
+  function toggleAllBold() {
+    isAllBold = !isAllBold;
+    document.getElementById('btnAllBold').classList.toggle('active', isAllBold);
+    document.querySelectorAll('.col-content').forEach(el => {
+      el.classList.toggle('all-bold', isAllBold);
+    });
+    sync();
+  }
 
   function fitMiniPreview() {
     const viewport = document.getElementById('miniViewport');
@@ -603,19 +671,15 @@ Cho: ဒီလိုအချစ်မျိုးမှာ ရင်ထဲန�
     const backSheet = document.getElementById('backSheet');
     const activeSheet = activePage === 'front' ? frontSheet : backSheet;
 
-    // Measure exact pixel dimensions of 297mm x 210mm
     const sheetW = activeSheet.offsetWidth || 1122;
     const sheetH = activeSheet.offsetHeight || 794;
 
     const maxW = Math.min(window.innerWidth - 20, 480);
-    const maxH = window.innerHeight * 0.30; // Keep preview compact at top (30% of screen)
+    const maxH = window.innerHeight * 0.28;
     const scale = Math.min(maxW / sheetW, maxH / sheetH);
 
-    const scaledW = sheetW * scale;
-    const scaledH = sheetH * scale;
-
-    viewport.style.width = scaledW + 'px';
-    viewport.style.height = scaledH + 'px';
+    viewport.style.width = (sheetW * scale) + 'px';
+    viewport.style.height = (sheetH * scale) + 'px';
 
     frontSheet.style.transform = `scale(${scale})`;
     backSheet.style.transform = `scale(${scale})`;
@@ -670,7 +734,7 @@ Cho: ဒီလိုအချစ်မျိုးမှာ ရင်ထဲန�
       
       outTitle.innerText = titleVal;
       outTitle.style.display = titleVal.trim() === '' ? 'none' : 'block';
-      outBody.innerText = bodyVal;
+      outBody.innerHTML = formatRichText(bodyVal);
 
       if (colBox.scrollHeight > colBox.clientHeight + 2) {
         colBox.classList.add('overflow-alert');
@@ -681,8 +745,11 @@ Cho: ဒီလိုအချစ်မျိုးမှာ ရင်ထဲန�
   }
 
   function updateStyle() {
+    const fontDesign = document.getElementById('fontDesignSelect').value;
     const size = document.getElementById('fontSizeControl').value;
     const showLine = document.getElementById('foldLineCheck').checked;
+
+    document.documentElement.style.setProperty('--sheet-font', fontDesign);
     document.querySelectorAll('.col-content').forEach(el => { el.style.fontSize = size + 'px'; });
     document.querySelectorAll('.column:not(:last-child)').forEach(el => {
       el.style.borderRight = showLine ? '1px dashed #94a3b8' : 'none';
@@ -742,6 +809,3 @@ Cho: ဒီလိုအချစ်မျိုးမှာ ရင်ထဲန�
 </script>
 </body>
 </html>
-
-    
-  
