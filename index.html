@@ -2,186 +2,116 @@
 <html lang="my">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>A4 3-Column Brochure Maker with Full Print Preview</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Mobile-Friendly A4 3-Column Brochure Maker</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
     --primary: #1e3a8a;
-    --border-color: #cbd5e1;
-    --bg-app: #e2e8f0;
+    --primary-light: #eff6ff;
+    --accent: #10b981;
+    --border: #cbd5e1;
+    --bg: #f1f5f9;
   }
 
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
   body {
     margin: 0;
     padding: 0;
     font-family: 'Pyidaungsu', 'Noto Sans Myanmar', sans-serif;
-    background-color: var(--bg-app);
+    background: var(--bg);
     color: #1e293b;
     display: flex;
-    height: 100vh;
+    flex-direction: column;
+    height: 100dvh;
     overflow: hidden;
   }
 
-  .sidebar {
-    width: 410px;
-    background: #ffffff;
-    border-right: 1px solid var(--border-color);
-    display: flex;
-    flex-direction: column;
-    height: 100vh;
-    z-index: 10;
-  }
-
-  .sidebar-header {
-    padding: 16px;
+  /* TOP BAR */
+  .top-navbar {
     background: var(--primary);
     color: white;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
   }
 
-  .sidebar-header h2 { margin: 0 0 6px 0; font-size: 16px; }
+  .app-title {
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
 
-  .toolbar {
+  .top-actions {
     display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-top: 10px;
+    gap: 6px;
   }
 
   .btn {
-    padding: 8px 12px;
     border: none;
     border-radius: 6px;
-    cursor: pointer;
+    padding: 6px 10px;
     font-family: inherit;
-    font-size: 13px;
-    font-weight: 600;
-    transition: 0.2s;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-  }
-
-  .btn-preview { background: #2563eb; color: white; flex: 1; }
-  .btn-preview:hover { background: #1d4ed8; }
-  .btn-print { background: #10b981; color: white; flex: 1; }
-  .btn-print:hover { background: #059669; }
-  .btn-clear { background: #ef4444; color: white; }
-  .btn-clear:hover { background: #dc2626; }
-
-  .controls-bar {
-    padding: 10px 16px;
-    background: #f8fafc;
-    border-bottom: 1px solid var(--border-color);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 13px;
-  }
-
-  .editor-scroll { padding: 16px; overflow-y: auto; flex: 1; }
-    .section-title {
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--primary);
-    margin: 16px 0 8px 0;
-    padding-bottom: 4px;
-    border-bottom: 2px solid var(--primary);
-  }
-  .section-title:first-child { margin-top: 0; }
-
-  .input-group { margin-bottom: 12px; }
-  .input-group label {
-    display: block;
     font-size: 12px;
     font-weight: 600;
-    margin-bottom: 4px;
-    color: #475569;
-  }
-
-  .input-group input, .input-group textarea {
-    width: 100%;
-    padding: 8px;
-    border: 1px solid var(--border-color);
-    border-radius: 6px;
-    font-family: inherit;
-    font-size: 13px;
-    line-height: 1.5;
-  }
-  .input-group textarea { height: 105px; resize: vertical; }
-
-  .preview-wrapper {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    height: 100vh;
-    overflow: hidden;
-  }
-
-  .preview-topbar {
-    background: #334155;
-    color: white;
-    padding: 8px 20px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 13px;
-  }
-
-  .zoom-controls { display: flex; align-items: center; gap: 8px; }
-  .zoom-btn {
-    background: #475569;
-    color: white;
-    border: none;
-    border-radius: 4px;
-    padding: 4px 10px;
     cursor: pointer;
-    font-weight: bold;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
   }
-  .zoom-btn:hover { background: #64748b; }
 
-  .preview-area {
-    flex: 1;
-    overflow: auto;
-    padding: 24px;
+  .btn-preview { background: #3b82f6; color: white; }
+  .btn-print { background: var(--accent); color: white; }
+  .btn-clear { background: #ef4444; color: white; }
+
+  /* TOP SECTION: MINI LIVE PREVIEW */
+  .preview-section {
+    background: #334155;
+    padding: 8px 10px 12px 10px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 24px;
+    flex-shrink: 0;
+    border-bottom: 2px solid #1e293b;
   }
 
-  .sheet-container {
-    transform-origin: top center;
-    transition: transform 0.2s ease;
+  .preview-caption {
+    color: #e2e8f0;
+    font-size: 11px;
+    margin-bottom: 6px;
+    text-align: center;
+    width: 100%;
+  }
+
+  .mini-viewport {
+    width: 100%;
     display: flex;
-    flex-direction: column;
+    justify-content: center;
     align-items: center;
-    gap: 24px;
+    overflow: hidden;
+    position: relative;
   }
-
-  .page-label {
-    font-size: 13px;
-    font-weight: 700;
-    color: #334155;
-    background: #ffffff;
-    padding: 6px 14px;
-    border-radius: 20px;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.08);
-    margin-bottom: -14px;
-  }
-
+  /* A4 Landscape Sheet (297mm x 210mm) */
   .a4-sheet {
     width: 297mm;
     height: 210mm;
     background: #ffffff;
-    box-shadow: 0 12px 30px rgba(0,0,0,0.18);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.3);
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     padding: 10mm 8mm;
-    position: relative;
+    transform-origin: top left;
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+
+  .a4-sheet.hidden-sheet {
+    display: none;
   }
 
   .column {
@@ -193,16 +123,16 @@
     position: relative;
   }
 
-  .column.overflow-alert { outline: 2px solid #ef4444; background-color: #fef2f2; }
+  .column.overflow-alert { outline: 3px solid #ef4444; background-color: #fef2f2; }
   .overflow-badge {
     display: none;
     position: absolute;
-    bottom: 4px;
+    bottom: 6px;
     right: 8px;
     background: #ef4444;
     color: white;
-    font-size: 10px;
-    padding: 2px 6px;
+    font-size: 12px;
+    padding: 3px 8px;
     border-radius: 4px;
     font-weight: bold;
   }
@@ -248,11 +178,138 @@
     margin-bottom: 10px;
   }
 
+  /* BOTTOM SECTION: MAKER EDITOR */
+  .maker-section {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: #ffffff;
+    overflow: hidden;
+  }
+
+  /* Front / Back Page Switcher Buttons */
+  .page-switcher {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: #e2e8f0;
+    padding: 4px;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .page-tab {
+    border: none;
+    padding: 9px 6px;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    background: transparent;
+    color: #475569;
+    transition: 0.2s;
+  }
+
+  .page-tab.active {
+    background: #ffffff;
+    color: var(--primary);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+  }
+
+  /* Column Switcher Pills + Font Size Control */
+  .sub-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    background: #f8fafc;
+    border-bottom: 1px solid var(--border);
+    gap: 6px;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+
+  .col-pills {
+    display: flex;
+    gap: 4px;
+  }
+
+  .col-pill {
+    border: 1px solid var(--border);
+    background: white;
+    padding: 5px 10px;
+    border-radius: 16px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    color: #475569;
+    cursor: pointer;
+  }
+
+  .col-pill.active {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+  }
+
+  .style-mini-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+  }
+
+  .editor-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+  }
+
+  .editor-card {
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+    height: 100%;
+  }
+
+  .editor-card.active {
+    display: flex;
+  }
+
+  .field-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--primary);
+  }
+
+  .text-input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+  }
+
+  .text-area {
+    width: 100%;
+    flex: 1;
+    min-height: 160px;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.6;
+    resize: none;
+  }
+
+  /* Full Screen Preview Modal */
   .modal-overlay {
     display: none;
     position: fixed;
     inset: 0;
-    background: rgba(15, 23, 42, 0.92);
+    background: rgba(15, 23, 42, 0.95);
     z-index: 100;
     flex-direction: column;
   }
@@ -261,7 +318,7 @@
   .modal-header {
     background: #0f172a;
     color: white;
-    padding: 12px 24px;
+    padding: 10px 14px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -270,173 +327,189 @@
 
   .modal-body {
     flex: 1;
-    overflow-y: auto;
-    padding: 30px;
+    overflow: auto;
+    padding: 16px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 30px;
+    gap: 20px;
   }
 
+  /* PRINT STYLES (Prints both Front & Back Pages cleanly) */
   @media print {
     @page { size: A4 landscape; margin: 0; }
     body { background: white; height: auto; overflow: visible; display: block; }
-    .sidebar, .preview-topbar, .page-label, .modal-overlay, .overflow-badge { display: none !important; }
-    .preview-wrapper, .preview-area, .sheet-container {
+    .top-navbar, .preview-caption, .maker-section, .modal-overlay, .overflow-badge { display: none !important; }
+    .preview-section, .mini-viewport {
       padding: 0 !important;
       margin: 0 !important;
+      background: white !important;
+      border: none !important;
       display: block !important;
-      transform: none !important;
-      overflow: visible !important;
+      width: auto !important;
       height: auto !important;
+      overflow: visible !important;
+    }
+    .a4-sheet, .a4-sheet.hidden-sheet {
+      display: grid !important;
+      position: static !important;
+      transform: none !important;
+      box-shadow: none !important;
+      margin: 0 !important;
+      page-break-after: always;
+      break-after: page;
+    }
+    .a4-sheet:last-child {
+      page-break-after: auto;
+      break-after: auto;
     }
     .column.overflow-alert { outline: none !important; background: transparent !important; }
-    .a4-sheet { box-shadow: none; margin: 0; page-break-after: always; break-after: page; }
-    .a4-sheet:last-child { page-break-after: auto; break-after: auto; }
   }
 </style>
 </head>
-<body>
+  <body>
 
-  <div class="sidebar">
-    <div class="sidebar-header">
-      <h2>A4 3-Column Brochure Maker</h2>
-      <div style="font-size: 12px; opacity: 0.9;">စာရွက်မထုတ်ခင် Preview ဖြင့် စစ်ဆေးနိုင်သည်</div>
-      <div class="toolbar">
-        <button class="btn btn-preview" onclick="openFullPreview()">👁️ Full Preview</button>
-        <button class="btn btn-print" onclick="window.print()">🖨️ Print / PDF</button>
-        <button class="btn btn-clear" onclick="clearAll()">🗑️</button>
-      </div>
+  <!-- Top App Bar -->
+  <div class="top-navbar">
+    <div class="app-title">A4 3-Column Maker</div>
+    <div class="top-actions">
+      <button class="btn btn-preview" onclick="openFullPreview()">👁️ Preview</button>
+      <button class="btn btn-print" onclick="window.print()">🖨️ Print/PDF</button>
+      <button class="btn btn-clear" onclick="clearAll()">🗑️</button>
     </div>
+  </div>
 
-    <div class="controls-bar">
-      <div>
-        <label>စာလုံးအရွယ်: </label>
-        <input type="number" id="fontSizeControl" value="11.5" step="0.5" min="8" max="18" style="width: 55px; padding: 3px;" onchange="updateStyle()"> px
-      </div>
-      <div>
-        <label><input type="checkbox" id="foldLineCheck" checked onchange="updateStyle()"> ခေါက်ကြောင်းမျဉ်း</label>
-      </div>
+  <!-- TOP AREA: Compact Live Preview -->
+  <div class="preview-section">
+    <div class="preview-caption" id="previewCaption">
+      Page 1: Front Page (အပြင်ဘက်ခြမ်း — ညာဘက်အစွန်ဆုံးသည် မျက်နှာဖုံးဖြစ်သည်)
     </div>
-
-    <div class="editor-scroll">
-      <div class="section-title">📄 ရှေ့မျက်နှာစာ (Front Page - Outside)</div>
+    <div class="mini-viewport" id="miniViewport">
       
-      <div class="input-group">
-        <label>Column 1 (ဘယ်ဘက် - အတွင်းခေါက်)</label>
-        <input type="text" id="f1_title" placeholder="ခေါင်းစဉ်" oninput="sync()">
-        <textarea id="f1_body" placeholder="စာသားများ ထည့်ပါ..." oninput="sync()"></textarea>
-      </div>
-
-      <div class="input-group">
-        <label>Column 2 (အလယ် - နောက်ကျောဖုံး)</label>
-        <input type="text" id="f2_title" placeholder="ခေါင်းစဉ်" oninput="sync()">
-        <textarea id="f2_body" placeholder="စာသားများ ထည့်ပါ..." oninput="sync()"></textarea>
-      </div>
-
-      <div class="input-group">
-        <label>Column 3 (ညာဘက် - ရှေ့မျက်နှာဖုံး Cover)</label>
-        <input type="text" id="f3_title" placeholder="အသင်းတော် / ပွဲအမည် ခေါင်းစဉ်" oninput="sync()">
-        <textarea id="f3_body" placeholder="ဝတ်ပြုကိုးကွယ်ခြင်း အစီအစဉ်များ..." oninput="sync()"></textarea>
-      </div>
-
-      <div class="section-title">📄 နောက်ကျောဘက် (Back Page - Inside)</div>
-
-      <div class="input-group">
-        <label>Column 1 (ဘယ်ဘက်ခြမ်း)</label>
-        <input type="text" id="b1_title" placeholder="ခေါင်းစဉ်" oninput="sync()">
-        <textarea id="b1_body" placeholder="သီချင်းစာသား / အကြောင်းအရာ..." oninput="sync()"></textarea>
-      </div>
-
-      <div class="input-group">
-        <label>Column 2 (အလယ်ခြမ်း)</label>
-        <input type="text" id="b2_title" placeholder="ခေါင်းစဉ်" oninput="sync()">
-        <textarea id="b2_body" placeholder="သီချင်းစာသား / အကြောင်းအရာ..." oninput="sync()"></textarea>
-      </div>
-
-      <div class="input-group">
-        <label>Column 3 (ညာဘက်ခြမ်း)</label>
-        <input type="text" id="b3_title" placeholder="ခေါင်းစဉ်" oninput="sync()">
-        <textarea id="b3_body" placeholder="သီချင်းစာသား / အကြောင်းအရာ..." oninput="sync()"></textarea>
-      </div>
-    </div>
-  </div>
-  <div class="preview-wrapper">
-    <div class="preview-topbar">
-      <div><strong>Live Preview:</strong> A4 Landscape (297mm × 210mm) — 2 Pages</div>
-      <div class="zoom-controls">
-        <span>Zoom:</span>
-        <button class="zoom-btn" onclick="changeZoom(-0.1)">-</button>
-        <span id="zoomLabel">85%</span>
-        <button class="zoom-btn" onclick="changeZoom(0.1)">+</button>
-        <button class="zoom-btn" onclick="resetZoom()">Reset</button>
-      </div>
-    </div>
-
-    <div class="preview-area">
-      <div class="sheet-container" id="sheetContainer" style="transform: scale(0.85);">
-        
-        <div class="page-label">Page 1: Front Page (အပြင်ဘက်ခြမ်း — ညာဘက်အစွန်ဆုံးသည် မျက်နှာဖုံးဖြစ်သည်)</div>
-        <div class="a4-sheet" id="frontSheet">
-          <div class="column" id="col_f1">
-            <div class="col-header" id="out_f1_title"></div>
-            <div class="col-content" id="out_f1_body"></div>
-            <div class="overflow-badge">စာသားဘောင်ကျော်နေပါသည်</div>
-          </div>
-          <div class="column" id="col_f2">
-            <div class="col-header" id="out_f2_title"></div>
-            <div class="col-content" id="out_f2_body"></div>
-            <div class="overflow-badge">စာသားဘောင်ကျော်နေပါသည်</div>
-          </div>
-          <div class="column" id="col_f3">
-            <div class="cover-box">
-              <div>
-                <div class="cover-title" id="out_f3_title"></div>
-                <div class="col-content" id="out_f3_body"></div>
-              </div>
+      <!-- FRONT PAGE SHEET -->
+      <div class="a4-sheet" id="frontSheet">
+        <div class="column" id="col_f1">
+          <div class="col-header" id="out_f1_title"></div>
+          <div class="col-content" id="out_f1_body"></div>
+          <div class="overflow-badge">ဘောင်ကျော်နေသည်</div>
+        </div>
+        <div class="column" id="col_f2">
+          <div class="col-header" id="out_f2_title"></div>
+          <div class="col-content" id="out_f2_body"></div>
+          <div class="overflow-badge">ဘောင်ကျော်နေသည်</div>
+        </div>
+        <div class="column" id="col_f3">
+          <div class="cover-box">
+            <div>
+              <div class="cover-title" id="out_f3_title"></div>
+              <div class="col-content" id="out_f3_body"></div>
             </div>
-            <div class="overflow-badge">စာသားဘောင်ကျော်နေပါသည်</div>
           </div>
+          <div class="overflow-badge">ဘောင်ကျော်နေသည်</div>
         </div>
-
-        <div class="page-label">Page 2: Back Page (အတွင်းဘက်ခြမ်း)</div>
-        <div class="a4-sheet" id="backSheet">
-          <div class="column" id="col_b1">
-            <div class="col-header" id="out_b1_title"></div>
-            <div class="col-content" id="out_b1_body"></div>
-            <div class="overflow-badge">စာသားဘောင်ကျော်နေပါသည်</div>
-          </div>
-          <div class="column" id="col_b2">
-            <div class="col-header" id="out_b2_title"></div>
-            <div class="col-content" id="out_b2_body"></div>
-            <div class="overflow-badge">စာသားဘောင်ကျော်နေပါသည်</div>
-          </div>
-          <div class="column" id="col_b3">
-            <div class="col-header" id="out_b3_title"></div>
-            <div class="col-content" id="out_b3_body"></div>
-            <div class="overflow-badge">စာသားဘောင်ကျော်နေပါသည်</div>
-          </div>
-        </div>
-
       </div>
+
+      <!-- BACK PAGE SHEET -->
+      <div class="a4-sheet hidden-sheet" id="backSheet">
+        <div class="column" id="col_b1">
+          <div class="col-header" id="out_b1_title"></div>
+          <div class="col-content" id="out_b1_body"></div>
+          <div class="overflow-badge">ဘောင်ကျော်နေသည်</div>
+        </div>
+        <div class="column" id="col_b2">
+          <div class="col-header" id="out_b2_title"></div>
+          <div class="col-content" id="out_b2_body"></div>
+          <div class="overflow-badge">ဘောင်ကျော်နေသည်</div>
+        </div>
+        <div class="column" id="col_b3">
+          <div class="col-header" id="out_b3_title"></div>
+          <div class="col-content" id="out_b3_body"></div>
+          <div class="overflow-badge">ဘောင်ကျော်နေသည်</div>
+        </div>
+      </div>
+
+    </div>
+  </div>  <!-- BOTTOM AREA: Mobile-Friendly Maker Editor -->
+  <div class="maker-section">
+    
+    <!-- Front Page / Back Page Toggle Buttons -->
+    <div class="page-switcher">
+      <button class="page-tab active" id="tabFront" onclick="switchPage('front')">📄 Front Page (ရှေ့မျက်နှာ)</button>
+      <button class="page-tab" id="tabBack" onclick="switchPage('back')">📄 Back Page (နောက်ကျော)</button>
+    </div>
+
+    <!-- Column Selector & Font Size -->
+    <div class="sub-toolbar">
+      <div class="col-pills">
+        <button class="col-pill active" id="pill1" onclick="switchCol(1)">Col 1 (ဘယ်)</button>
+        <button class="col-pill" id="pill2" onclick="switchCol(2)">Col 2 (အလယ်)</button>
+        <button class="col-pill" id="pill3" onclick="switchCol(3)">Col 3 (ညာ/ဖုံး)</button>
+      </div>
+      <div class="style-mini-controls">
+        <span>စာလုံး:</span>
+        <input type="number" id="fontSizeControl" value="11.5" step="0.5" min="8" max="18" style="width: 48px; padding: 3px; border-radius: 4px; border: 1px solid #cbd5e1;" onchange="updateStyle()">
+        <label><input type="checkbox" id="foldLineCheck" checked onchange="updateStyle()"> မျဉ်း</label>
+      </div>
+    </div>
+
+    <!-- Editor Inputs -->
+    <div class="editor-body">
+      
+      <!-- FRONT PAGE CARDS -->
+      <div class="editor-card active" id="card_front_1">
+        <div class="field-label">Front Page — Column 1 (ဘယ်ဘက် - အတွင်းခေါက်)</div>
+        <input type="text" class="text-input" id="f1_title" placeholder="ခေါင်းစဉ်ထည့်ပါ..." oninput="sync()">
+        <textarea class="text-area" id="f1_body" placeholder="စာသားများ ရိုက်ထည့်ပါ..." oninput="sync()"></textarea>
+      </div>
+
+      <div class="editor-card" id="card_front_2">
+        <div class="field-label">Front Page — Column 2 (အလယ် - နောက်ကျောဖုံး)</div>
+        <input type="text" class="text-input" id="f2_title" placeholder="ခေါင်းစဉ်ထည့်ပါ..." oninput="sync()">
+        <textarea class="text-area" id="f2_body" placeholder="စာသားများ ရိုက်ထည့်ပါ..." oninput="sync()"></textarea>
+      </div>
+
+      <div class="editor-card" id="card_front_3">
+        <div class="field-label">Front Page — Column 3 (ညာဘက် - ရှေ့မျက်နှာဖုံး Cover)</div>
+        <input type="text" class="text-input" id="f3_title" placeholder="အသင်းတော် / ပွဲအမည် ခေါင်းစဉ်..." oninput="sync()">
+        <textarea class="text-area" id="f3_body" placeholder="အစီအစဉ်များ ရိုက်ထည့်ပါ..." oninput="sync()"></textarea>
+      </div>
+
+      <!-- BACK PAGE CARDS -->
+      <div class="editor-card" id="card_back_1">
+        <div class="field-label">Back Page — Column 1 (အတွင်းဘက် ဘယ်ခြမ်း)</div>
+        <input type="text" class="text-input" id="b1_title" placeholder="ခေါင်းစဉ်ထည့်ပါ..." oninput="sync()">
+        <textarea class="text-area" id="b1_body" placeholder="သီချင်းစာသား / အကြောင်းအရာ..." oninput="sync()"></textarea>
+      </div>
+
+      <div class="editor-card" id="card_back_2">
+        <div class="field-label">Back Page — Column 2 (အတွင်းဘက် အလယ်ခြမ်း)</div>
+        <input type="text" class="text-input" id="b2_title" placeholder="ခေါင်းစဉ်ထည့်ပါ..." oninput="sync()">
+        <textarea class="text-area" id="b2_body" placeholder="သီချင်းစာသား / အကြောင်းအရာ..." oninput="sync()"></textarea>
+      </div>
+
+      <div class="editor-card" id="card_back_3">
+        <div class="field-label">Back Page — Column 3 (အတွင်းဘက် ညာခြမ်း)</div>
+        <input type="text" class="text-input" id="b3_title" placeholder="ခေါင်းစဉ်ထည့်ပါ..." oninput="sync()">
+        <textarea class="text-area" id="b3_body" placeholder="သီချင်းစာသား / အကြောင်းအရာ..." oninput="sync()"></textarea>
+      </div>
+
     </div>
   </div>
 
+  <!-- Full Screen Print Preview Modal -->
   <div class="modal-overlay" id="fullPreviewModal">
     <div class="modal-header">
-      <div>
-        <strong style="font-size: 16px;">👁️ Print Preview (စာရွက်ထုတ်မည့် ပုံစံအတိအကျ)</strong>
-        <span style="font-size: 12px; color: #94a3b8; margin-left: 12px;">A4 Landscape • 2 Pages • No Watermark</span>
-      </div>
-      <div style="display: flex; gap: 10px;">
-        <button class="btn btn-print" onclick="window.print()">🖨️ ယခု Print ထုတ်မည် / Save PDF</button>
-        <button class="btn btn-clear" onclick="closeFullPreview()">✖ ပိတ်မည် (Back to Edit)</button>
+      <strong style="font-size: 14px;">👁️ Full Print Preview (2 Pages)</strong>
+      <div style="display: flex; gap: 6px;">
+        <button class="btn btn-print" onclick="window.print()">🖨️ Print/PDF</button>
+        <button class="btn btn-clear" onclick="closeFullPreview()">✖ ပိတ်မည်</button>
       </div>
     </div>
     <div class="modal-body" id="modalPreviewBody"></div>
-      </div>
-      <script>
-  let currentZoom = 0.85;
+  </div>
+    <script>
+  let activePage = 'front';
+  let activeCol = 1;
 
   const sampleData = {
     f1_title: "လောကဝမ်းမြောက်ဘုရားကြွလာ",
@@ -524,11 +597,66 @@ Cho: ဒီလိုအချစ်မျိုးမှာ ရင်ထဲန�
 ခရစ္စမတ် လူတိုင်းအတွက်ပါ`
   };
 
-  function loadInitialData() {
-    for (let key in sampleData) {
-      document.getElementById(key).value = sampleData[key];
+  function fitMiniPreview() {
+    const viewport = document.getElementById('miniViewport');
+    const frontSheet = document.getElementById('frontSheet');
+    const backSheet = document.getElementById('backSheet');
+    const activeSheet = activePage === 'front' ? frontSheet : backSheet;
+
+    // Measure exact pixel dimensions of 297mm x 210mm
+    const sheetW = activeSheet.offsetWidth || 1122;
+    const sheetH = activeSheet.offsetHeight || 794;
+
+    const maxW = Math.min(window.innerWidth - 20, 480);
+    const maxH = window.innerHeight * 0.30; // Keep preview compact at top (30% of screen)
+    const scale = Math.min(maxW / sheetW, maxH / sheetH);
+
+    const scaledW = sheetW * scale;
+    const scaledH = sheetH * scale;
+
+    viewport.style.width = scaledW + 'px';
+    viewport.style.height = scaledH + 'px';
+
+    frontSheet.style.transform = `scale(${scale})`;
+    backSheet.style.transform = `scale(${scale})`;
+  }
+
+  function switchPage(page) {
+    activePage = page;
+    document.getElementById('tabFront').classList.toggle('active', page === 'front');
+    document.getElementById('tabBack').classList.toggle('active', page === 'back');
+
+    const frontSheet = document.getElementById('frontSheet');
+    const backSheet = document.getElementById('backSheet');
+    const caption = document.getElementById('previewCaption');
+
+    if (page === 'front') {
+      frontSheet.classList.remove('hidden-sheet');
+      backSheet.classList.add('hidden-sheet');
+      caption.innerText = 'Page 1: Front Page (အပြင်ဘက်ခြမ်း — ညာဘက်အစွန်ဆုံးသည် မျက်နှာဖုံးဖြစ်သည်)';
+      document.getElementById('pill3').innerText = 'Col 3 (ညာ/ဖုံး)';
+    } else {
+      frontSheet.classList.add('hidden-sheet');
+      backSheet.classList.remove('hidden-sheet');
+      caption.innerText = 'Page 2: Back Page (အတွင်းဘက်ခြမ်း — ၃ ခေါက်ချိုး အတွင်းစာမျက်နှာ)';
+      document.getElementById('pill3').innerText = 'Col 3 (ညာ)';
     }
-    sync();
+
+    updateEditorCard();
+    fitMiniPreview();
+  }
+
+  function switchCol(colNum) {
+    activeCol = colNum;
+    [1, 2, 3].forEach(n => {
+      document.getElementById('pill' + n).classList.toggle('active', n === colNum);
+    });
+    updateEditorCard();
+  }
+
+  function updateEditorCard() {
+    document.querySelectorAll('.editor-card').forEach(c => c.classList.remove('active'));
+    document.getElementById(`card_${activePage}_${activeCol}`).classList.add('active');
   }
 
   function sync() {
@@ -562,40 +690,31 @@ Cho: ဒီလိုအချစ်မျိုးမှာ ရင်ထဲန�
     sync();
   }
 
-  function changeZoom(delta) {
-    currentZoom = Math.min(1.3, Math.max(0.4, currentZoom + delta));
-    applyZoom();
-  }
-
-  function resetZoom() { currentZoom = 0.85; applyZoom(); }
-
-  function applyZoom() {
-    document.getElementById('sheetContainer').style.transform = `scale(${currentZoom})`;
-    document.getElementById('zoomLabel').innerText = Math.round(currentZoom * 100) + '%';
-  }
-
   function openFullPreview() {
     const modal = document.getElementById('fullPreviewModal');
     const modalBody = document.getElementById('modalPreviewBody');
     modalBody.innerHTML = '';
 
-    const frontClone = document.getElementById('frontSheet').cloneNode(true);
-    const backClone = document.getElementById('backSheet').cloneNode(true);
-    frontClone.querySelectorAll('.column').forEach(c => c.classList.remove('overflow-alert'));
-    backClone.querySelectorAll('.column').forEach(c => c.classList.remove('overflow-alert'));
+    const scale = Math.min((window.innerWidth - 32) / 1122, 0.9);
 
-    const lbl1 = document.createElement('div');
-    lbl1.style.cssText = 'color:#e2e8f0; font-weight:bold;';
-    lbl1.innerText = 'Page 1: Front Page (အပြင်ဘက်ခြမ်း)';
+    ['frontSheet', 'backSheet'].forEach((sheetId, idx) => {
+      const lbl = document.createElement('div');
+      lbl.style.cssText = 'color:#e2e8f0; font-size:13px; font-weight:bold;';
+      lbl.innerText = idx === 0 ? 'Page 1: Front Page (အပြင်ဘက်ခြမ်း)' : 'Page 2: Back Page (အတွင်းဘက်ခြမ်း)';
 
-    const lbl2 = document.createElement('div');
-    lbl2.style.cssText = 'color:#e2e8f0; font-weight:bold;';
-    lbl2.innerText = 'Page 2: Back Page (အတွင်းဘက်ခြမ်း)';
+      const wrapper = document.createElement('div');
+      wrapper.style.cssText = `width:${1122 * scale}px; height:${794 * scale}px; position:relative; overflow:hidden;`;
 
-    modalBody.appendChild(lbl1);
-    modalBody.appendChild(frontClone);
-    modalBody.appendChild(lbl2);
-    modalBody.appendChild(backClone);
+      const clone = document.getElementById(sheetId).cloneNode(true);
+      clone.classList.remove('hidden-sheet');
+      clone.style.transform = `scale(${scale})`;
+      clone.querySelectorAll('.column').forEach(c => c.classList.remove('overflow-alert'));
+
+      wrapper.appendChild(clone);
+      modalBody.appendChild(lbl);
+      modalBody.appendChild(wrapper);
+    });
+
     modal.classList.add('active');
   }
 
@@ -612,7 +731,17 @@ Cho: ဒီလိုအချစ်မျိုးမှာ ရင်ထဲန�
     }
   }
 
-  window.onload = loadInitialData;
+  window.addEventListener('resize', fitMiniPreview);
+  window.onload = function() {
+    for (let key in sampleData) {
+      document.getElementById(key).value = sampleData[key];
+    }
+    sync();
+    fitMiniPreview();
+  };
 </script>
 </body>
 </html>
+
+    
+  
