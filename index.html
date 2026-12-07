@@ -3,18 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>A4 3-Column Brochure Maker (Front & Back)</title>
+<title>A4 3-Column Brochure Maker with Full Print Preview</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
     --primary: #1e3a8a;
     --border-color: #cbd5e1;
-    --bg-app: #f1f5f9;
+    --bg-app: #e2e8f0;
   }
 
-  * {
-    box-sizing: border-box;
-  }
+  * { box-sizing: border-box; }
 
   body {
     margin: 0;
@@ -27,14 +25,14 @@
     overflow: hidden;
   }
 
-  /* Left Control Panel */
   .sidebar {
-    width: 400px;
+    width: 410px;
     background: #ffffff;
     border-right: 1px solid var(--border-color);
     display: flex;
     flex-direction: column;
     height: 100vh;
+    z-index: 10;
   }
 
   .sidebar-header {
@@ -43,10 +41,7 @@
     color: white;
   }
 
-  .sidebar-header h2 {
-    margin: 0 0 8px 0;
-    font-size: 16px;
-  }
+  .sidebar-header h2 { margin: 0 0 6px 0; font-size: 16px; }
 
   .toolbar {
     display: flex;
@@ -64,19 +59,17 @@
     font-size: 13px;
     font-weight: 600;
     transition: 0.2s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
   }
 
-  .btn-print {
-    background: #10b981;
-    color: white;
-    flex: 1;
-  }
+  .btn-preview { background: #2563eb; color: white; flex: 1; }
+  .btn-preview:hover { background: #1d4ed8; }
+  .btn-print { background: #10b981; color: white; flex: 1; }
   .btn-print:hover { background: #059669; }
-
-  .btn-clear {
-    background: #ef4444;
-    color: white;
-  }
+  .btn-clear { background: #ef4444; color: white; }
   .btn-clear:hover { background: #dc2626; }
 
   .controls-bar {
@@ -89,13 +82,8 @@
     font-size: 13px;
   }
 
-  .editor-scroll {
-    padding: 16px;
-    overflow-y: auto;
-    flex: 1;
-  }
-
-  .section-title {
+  .editor-scroll { padding: 16px; overflow-y: auto; flex: 1; }
+    .section-title {
     font-size: 14px;
     font-weight: 700;
     color: var(--primary);
@@ -105,10 +93,7 @@
   }
   .section-title:first-child { margin-top: 0; }
 
-  .input-group {
-    margin-bottom: 12px;
-  }
-
+  .input-group { margin-bottom: 12px; }
   .input-group label {
     display: block;
     font-size: 12px;
@@ -126,17 +111,51 @@
     font-size: 13px;
     line-height: 1.5;
   }
+  .input-group textarea { height: 105px; resize: vertical; }
 
-  .input-group textarea {
-    height: 110px;
-    resize: vertical;
+  .preview-wrapper {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
   }
 
-  /* Right Preview Area */
+  .preview-topbar {
+    background: #334155;
+    color: white;
+    padding: 8px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+  }
+
+  .zoom-controls { display: flex; align-items: center; gap: 8px; }
+  .zoom-btn {
+    background: #475569;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 4px 10px;
+    cursor: pointer;
+    font-weight: bold;
+  }
+  .zoom-btn:hover { background: #64748b; }
+
   .preview-area {
     flex: 1;
-    overflow-y: auto;
+    overflow: auto;
     padding: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .sheet-container {
+    transform-origin: top center;
+    transition: transform 0.2s ease;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -146,29 +165,25 @@
   .page-label {
     font-size: 13px;
     font-weight: 700;
-    color: #475569;
-    margin-bottom: -16px;
-    align-self: flex-start;
-    max-width: 297mm;
-    width: 100%;
-    margin-left: auto;
-    margin-right: auto;
+    color: #334155;
+    background: #ffffff;
+    padding: 6px 14px;
+    border-radius: 20px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+    margin-bottom: -14px;
   }
 
-  /* A4 Landscape Sheet */
   .a4-sheet {
     width: 297mm;
     height: 210mm;
     background: #ffffff;
-    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.18);
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     padding: 10mm 8mm;
-    gap: 0;
     position: relative;
   }
 
-  /* 3-Column Styling */
   .column {
     padding: 0 7mm;
     height: 100%;
@@ -178,9 +193,21 @@
     position: relative;
   }
 
-  .column:not(:last-child) {
-    border-right: 1px dashed #cbd5e1; /* Fold guide line */
+  .column.overflow-alert { outline: 2px solid #ef4444; background-color: #fef2f2; }
+  .overflow-badge {
+    display: none;
+    position: absolute;
+    bottom: 4px;
+    right: 8px;
+    background: #ef4444;
+    color: white;
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: bold;
   }
+  .column.overflow-alert .overflow-badge { display: block; }
+  .column:not(:last-child) { border-right: 1px dashed #94a3b8; }
 
   .col-header {
     text-align: center;
@@ -201,7 +228,6 @@
     color: #1e293b;
   }
 
-  /* Cover Column (Front Page Right Column) Special Alignment */
   .cover-box {
     border: 2px solid #1e293b;
     border-radius: 8px;
@@ -222,77 +248,89 @@
     margin-bottom: 10px;
   }
 
-  /* Print Styles (No Watermarks, Clean A4 Landscape) */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.92);
+    z-index: 100;
+    flex-direction: column;
+  }
+  .modal-overlay.active { display: flex; }
+
+  .modal-header {
+    background: #0f172a;
+    color: white;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #334155;
+  }
+
+  .modal-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 30px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 30px;
+  }
+
   @media print {
-    @page {
-      size: A4 landscape;
-      margin: 0;
+    @page { size: A4 landscape; margin: 0; }
+    body { background: white; height: auto; overflow: visible; display: block; }
+    .sidebar, .preview-topbar, .page-label, .modal-overlay, .overflow-badge { display: none !important; }
+    .preview-wrapper, .preview-area, .sheet-container {
+      padding: 0 !important;
+      margin: 0 !important;
+      display: block !important;
+      transform: none !important;
+      overflow: visible !important;
+      height: auto !important;
     }
-    body {
-      background: white;
-      height: auto;
-      overflow: visible;
-      display: block;
-    }
-    .sidebar, .page-label {
-      display: none !important;
-    }
-    .preview-area {
-      padding: 0;
-      display: block;
-    }
-    .a4-sheet {
-      box-shadow: none;
-      margin: 0;
-      page-break-after: always;
-      break-after: page;
-    }
-    .a4-sheet:last-child {
-      page-break-after: auto;
-      break-after: auto;
-    }
-    .column:not(:last-child) {
-      border-right: 1px dashed #e2e8f0; /* Light fold mark for printing, change to 'none' if unwanted */
-    }
+    .column.overflow-alert { outline: none !important; background: transparent !important; }
+    .a4-sheet { box-shadow: none; margin: 0; page-break-after: always; break-after: page; }
+    .a4-sheet:last-child { page-break-after: auto; break-after: auto; }
   }
 </style>
 </head>
 <body>
 
-  <!-- Left Input Sidebar -->
   <div class="sidebar">
     <div class="sidebar-header">
       <h2>A4 3-Column Brochure Maker</h2>
-      <div style="font-size: 12px; opacity: 0.9;">Front Page & Back Page (၃ ခေါက်ချိုး စာစောင်ပြုလုပ်ရန်)</div>
+      <div style="font-size: 12px; opacity: 0.9;">စာရွက်မထုတ်ခင် Preview ဖြင့် စစ်ဆေးနိုင်သည်</div>
       <div class="toolbar">
-        <button class="btn btn-print" onclick="window.print()">🖨️ Print / Save as PDF</button>
-        <button class="btn btn-clear" onclick="clearAll()">🗑️ Clear All</button>
+        <button class="btn btn-preview" onclick="openFullPreview()">👁️ Full Preview</button>
+        <button class="btn btn-print" onclick="window.print()">🖨️ Print / PDF</button>
+        <button class="btn btn-clear" onclick="clearAll()">🗑️</button>
       </div>
     </div>
 
     <div class="controls-bar">
       <div>
-        <label>စာလုံးအရွယ်အစား (Font Size): </label>
+        <label>စာလုံးအရွယ်: </label>
         <input type="number" id="fontSizeControl" value="11.5" step="0.5" min="8" max="18" style="width: 55px; padding: 3px;" onchange="updateStyle()"> px
       </div>
       <div>
-        <label><input type="checkbox" id="foldLineCheck" checked onchange="updateStyle()"> ခေါက်ကြောင်းမျဉ်းပြရန်</label>
+        <label><input type="checkbox" id="foldLineCheck" checked onchange="updateStyle()"> ခေါက်ကြောင်းမျဉ်း</label>
       </div>
     </div>
 
     <div class="editor-scroll">
-      <!-- FRONT PAGE INPUTS -->
       <div class="section-title">📄 ရှေ့မျက်နှာစာ (Front Page - Outside)</div>
       
       <div class="input-group">
         <label>Column 1 (ဘယ်ဘက် - အတွင်းခေါက်)</label>
-        <input type="text" id="f1_title" placeholder="ခေါင်းစဉ် (ဥပမာ - လောကဝမ်းမြောက်ဘုရားကြွလာ)" oninput="sync()">
+        <input type="text" id="f1_title" placeholder="ခေါင်းစဉ်" oninput="sync()">
         <textarea id="f1_body" placeholder="စာသားများ ထည့်ပါ..." oninput="sync()"></textarea>
       </div>
 
       <div class="input-group">
         <label>Column 2 (အလယ် - နောက်ကျောဖုံး)</label>
-        <input type="text" id="f2_title" placeholder="ခေါင်းစဉ် (ဥပမာ - ကျမ်းစာအပြန်အလှန်ဖတ်ရွတ်ခြင်း)" oninput="sync()">
+        <input type="text" id="f2_title" placeholder="ခေါင်းစဉ်" oninput="sync()">
         <textarea id="f2_body" placeholder="စာသားများ ထည့်ပါ..." oninput="sync()"></textarea>
       </div>
 
@@ -302,7 +340,6 @@
         <textarea id="f3_body" placeholder="ဝတ်ပြုကိုးကွယ်ခြင်း အစီအစဉ်များ..." oninput="sync()"></textarea>
       </div>
 
-      <!-- BACK PAGE INPUTS -->
       <div class="section-title">📄 နောက်ကျောဘက် (Back Page - Inside)</div>
 
       <div class="input-group">
@@ -324,52 +361,83 @@
       </div>
     </div>
   </div>
+  <div class="preview-wrapper">
+    <div class="preview-topbar">
+      <div><strong>Live Preview:</strong> A4 Landscape (297mm × 210mm) — 2 Pages</div>
+      <div class="zoom-controls">
+        <span>Zoom:</span>
+        <button class="zoom-btn" onclick="changeZoom(-0.1)">-</button>
+        <span id="zoomLabel">85%</span>
+        <button class="zoom-btn" onclick="changeZoom(0.1)">+</button>
+        <button class="zoom-btn" onclick="resetZoom()">Reset</button>
+      </div>
+    </div>
 
-  <!-- Right A4 Preview Area -->
-  <div class="preview-area">
-    
-    <!-- PAGE 1: FRONT PAGE -->
-    <div class="page-label">Page 1: Front Page (အပြင်ဘက်ခြမ်း - ညာဘက်အစွန်ဆုံးသည် မျက်နှာဖုံးဖြစ်သည်)</div>
-    <div class="a4-sheet" id="frontSheet">
-      <div class="column">
-        <div class="col-header" id="out_f1_title"></div>
-        <div class="col-content" id="out_f1_body"></div>
-      </div>
-      <div class="column">
-        <div class="col-header" id="out_f2_title"></div>
-        <div class="col-content" id="out_f2_body"></div>
-      </div>
-      <div class="column">
-        <div class="cover-box">
-          <div>
-            <div class="cover-title" id="out_f3_title"></div>
-            <div class="col-content" id="out_f3_body"></div>
+    <div class="preview-area">
+      <div class="sheet-container" id="sheetContainer" style="transform: scale(0.85);">
+        
+        <div class="page-label">Page 1: Front Page (အပြင်ဘက်ခြမ်း — ညာဘက်အစွန်ဆုံးသည် မျက်နှာဖုံးဖြစ်သည်)</div>
+        <div class="a4-sheet" id="frontSheet">
+          <div class="column" id="col_f1">
+            <div class="col-header" id="out_f1_title"></div>
+            <div class="col-content" id="out_f1_body"></div>
+            <div class="overflow-badge">စာသားဘောင်ကျော်နေပါသည်</div>
+          </div>
+          <div class="column" id="col_f2">
+            <div class="col-header" id="out_f2_title"></div>
+            <div class="col-content" id="out_f2_body"></div>
+            <div class="overflow-badge">စာသားဘောင်ကျော်နေပါသည်</div>
+          </div>
+          <div class="column" id="col_f3">
+            <div class="cover-box">
+              <div>
+                <div class="cover-title" id="out_f3_title"></div>
+                <div class="col-content" id="out_f3_body"></div>
+              </div>
+            </div>
+            <div class="overflow-badge">စာသားဘောင်ကျော်နေပါသည်</div>
           </div>
         </div>
+
+        <div class="page-label">Page 2: Back Page (အတွင်းဘက်ခြမ်း)</div>
+        <div class="a4-sheet" id="backSheet">
+          <div class="column" id="col_b1">
+            <div class="col-header" id="out_b1_title"></div>
+            <div class="col-content" id="out_b1_body"></div>
+            <div class="overflow-badge">စာသားဘောင်ကျော်နေပါသည်</div>
+          </div>
+          <div class="column" id="col_b2">
+            <div class="col-header" id="out_b2_title"></div>
+            <div class="col-content" id="out_b2_body"></div>
+            <div class="overflow-badge">စာသားဘောင်ကျော်နေပါသည်</div>
+          </div>
+          <div class="column" id="col_b3">
+            <div class="col-header" id="out_b3_title"></div>
+            <div class="col-content" id="out_b3_body"></div>
+            <div class="overflow-badge">စာသားဘောင်ကျော်နေပါသည်</div>
+          </div>
+        </div>
+
       </div>
     </div>
-
-    <!-- PAGE 2: BACK PAGE -->
-    <div class="page-label">Page 2: Back Page (အတွင်းဘက်ခြမ်း)</div>
-    <div class="a4-sheet" id="backSheet">
-      <div class="column">
-        <div class="col-header" id="out_b1_title"></div>
-        <div class="col-content" id="out_b1_body"></div>
-      </div>
-      <div class="column">
-        <div class="col-header" id="out_b2_title"></div>
-        <div class="col-content" id="out_b2_body"></div>
-      </div>
-      <div class="column">
-        <div class="col-header" id="out_b3_title"></div>
-        <div class="col-content" id="out_b3_body"></div>
-      </div>
-    </div>
-
   </div>
 
-<script>
-  // Sample Data matching your PDF structure
+  <div class="modal-overlay" id="fullPreviewModal">
+    <div class="modal-header">
+      <div>
+        <strong style="font-size: 16px;">👁️ Print Preview (စာရွက်ထုတ်မည့် ပုံစံအတိအကျ)</strong>
+        <span style="font-size: 12px; color: #94a3b8; margin-left: 12px;">A4 Landscape • 2 Pages • No Watermark</span>
+      </div>
+      <div style="display: flex; gap: 10px;">
+        <button class="btn btn-print" onclick="window.print()">🖨️ ယခု Print ထုတ်မည် / Save PDF</button>
+        <button class="btn btn-clear" onclick="closeFullPreview()">✖ ပိတ်မည် (Back to Edit)</button>
+      </div>
+    </div>
+    <div class="modal-body" id="modalPreviewBody"></div>
+      </div>
+      <script>
+  let currentZoom = 0.85;
+
   const sampleData = {
     f1_title: "လောကဝမ်းမြောက်ဘုရားကြွလာ",
     f1_body: `၁) လောကဝမ်းမြောက်ဘုရားကြွလာ၊ မြေကြီးဘုရင်ခံယူ၊
@@ -468,28 +536,70 @@ Cho: ဒီလိုအချစ်မျိုးမှာ ရင်ထဲန�
     ids.forEach(id => {
       const titleVal = document.getElementById(id + '_title').value;
       const bodyVal = document.getElementById(id + '_body').value;
-      
       const outTitle = document.getElementById('out_' + id + '_title');
       const outBody = document.getElementById('out_' + id + '_body');
+      const colBox = document.getElementById('col_' + id);
       
       outTitle.innerText = titleVal;
       outTitle.style.display = titleVal.trim() === '' ? 'none' : 'block';
       outBody.innerText = bodyVal;
+
+      if (colBox.scrollHeight > colBox.clientHeight + 2) {
+        colBox.classList.add('overflow-alert');
+      } else {
+        colBox.classList.remove('overflow-alert');
+      }
     });
   }
 
   function updateStyle() {
     const size = document.getElementById('fontSizeControl').value;
     const showLine = document.getElementById('foldLineCheck').checked;
-    
-    document.querySelectorAll('.col-content').forEach(el => {
-      el.style.fontSize = size + 'px';
-    });
-
+    document.querySelectorAll('.col-content').forEach(el => { el.style.fontSize = size + 'px'; });
     document.querySelectorAll('.column:not(:last-child)').forEach(el => {
-      el.style.borderRight = showLine ? '1px dashed #cbd5e1' : 'none';
+      el.style.borderRight = showLine ? '1px dashed #94a3b8' : 'none';
     });
+    sync();
   }
+
+  function changeZoom(delta) {
+    currentZoom = Math.min(1.3, Math.max(0.4, currentZoom + delta));
+    applyZoom();
+  }
+
+  function resetZoom() { currentZoom = 0.85; applyZoom(); }
+
+  function applyZoom() {
+    document.getElementById('sheetContainer').style.transform = `scale(${currentZoom})`;
+    document.getElementById('zoomLabel').innerText = Math.round(currentZoom * 100) + '%';
+  }
+
+  function openFullPreview() {
+    const modal = document.getElementById('fullPreviewModal');
+    const modalBody = document.getElementById('modalPreviewBody');
+    modalBody.innerHTML = '';
+
+    const frontClone = document.getElementById('frontSheet').cloneNode(true);
+    const backClone = document.getElementById('backSheet').cloneNode(true);
+    frontClone.querySelectorAll('.column').forEach(c => c.classList.remove('overflow-alert'));
+    backClone.querySelectorAll('.column').forEach(c => c.classList.remove('overflow-alert'));
+
+    const lbl1 = document.createElement('div');
+    lbl1.style.cssText = 'color:#e2e8f0; font-weight:bold;';
+    lbl1.innerText = 'Page 1: Front Page (အပြင်ဘက်ခြမ်း)';
+
+    const lbl2 = document.createElement('div');
+    lbl2.style.cssText = 'color:#e2e8f0; font-weight:bold;';
+    lbl2.innerText = 'Page 2: Back Page (အတွင်းဘက်ခြမ်း)';
+
+    modalBody.appendChild(lbl1);
+    modalBody.appendChild(frontClone);
+    modalBody.appendChild(lbl2);
+    modalBody.appendChild(backClone);
+    modal.classList.add('active');
+  }
+
+  function closeFullPreview() { document.getElementById('fullPreviewModal').classList.remove('active'); }
 
   function clearAll() {
     if(confirm("စာသားအားလုံးကို ရှင်းလင်းမည်လား?")) {
@@ -504,6 +614,5 @@ Cho: ဒီလိုအချစ်မျိုးမှာ ရင်ထဲန�
 
   window.onload = loadInitialData;
 </script>
-
 </body>
 </html>
