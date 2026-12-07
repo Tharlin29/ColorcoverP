@@ -1,37 +1,509 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>GBTK STUDIO — Printable Page &amp; Coloring Books</title>
-    <meta
-      name="description"
-      content="GBTK STUDIO creative workspace for printable pages, 300+ DPI coloring books, showcase mockups, Photo Hall curation, and custom typography styling."
-    />
-    <meta property="og:title" content="GBTK STUDIO — Printable Page &amp; Coloring Books" />
-    <meta
-      property="og:description"
-      content="GBTK STUDIO creative workspace for printable pages, 300+ DPI coloring books, showcase mockups, Photo Hall curation, and custom typography styling."
-    />
-    <meta property="og:type" content="website" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="preload"
-      as="style"
-      href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Bricolage+Grotesque:wght@400;600;700&family=Caveat:wght@500;700&family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Myanmar:wght@400;600;700&family=Noto+Serif+Myanmar:wght@400;600;700&family=Oswald:wght@500;700&family=Outfit:wght@400;500;600;700&family=Padauk:wght@400;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
-      onload="this.onload=null;this.rel='stylesheet'"
-    />
-    <noscript>
-      <link
-        href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Bricolage+Grotesque:wght@400;600;700&family=Caveat:wght@500;700&family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Myanmar:wght@400;600;700&family=Noto+Serif+Myanmar:wght@400;600;700&family=Oswald:wght@500;700&family=Outfit:wght@400;500;600;700&family=Padauk:wght@400;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
-        rel="stylesheet"
-      />
-    </noscript>
-  </head>
-  <body class="bg-[#F7F7F5] text-[#111113] antialiased selection:bg-[#2563EB]/15 selection:text-[#111113]">
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A4 3-Column Brochure Maker (Front & Back)</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #1e3a8a;
+    --border-color: #cbd5e1;
+    --bg-app: #f1f5f9;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Pyidaungsu', 'Noto Sans Myanmar', sans-serif;
+    background-color: var(--bg-app);
+    color: #1e293b;
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* Left Control Panel */
+  .sidebar {
+    width: 400px;
+    background: #ffffff;
+    border-right: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+  }
+
+  .sidebar-header {
+    padding: 16px;
+    background: var(--primary);
+    color: white;
+  }
+
+  .sidebar-header h2 {
+    margin: 0 0 8px 0;
+    font-size: 16px;
+  }
+
+  .toolbar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+
+  .btn {
+    padding: 8px 12px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    transition: 0.2s;
+  }
+
+  .btn-print {
+    background: #10b981;
+    color: white;
+    flex: 1;
+  }
+  .btn-print:hover { background: #059669; }
+
+  .btn-clear {
+    background: #ef4444;
+    color: white;
+  }
+  .btn-clear:hover { background: #dc2626; }
+
+  .controls-bar {
+    padding: 10px 16px;
+    background: #f8fafc;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+  }
+
+  .editor-scroll {
+    padding: 16px;
+    overflow-y: auto;
+    flex: 1;
+  }
+
+  .section-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--primary);
+    margin: 16px 0 8px 0;
+    padding-bottom: 4px;
+    border-bottom: 2px solid var(--primary);
+  }
+  .section-title:first-child { margin-top: 0; }
+
+  .input-group {
+    margin-bottom: 12px;
+  }
+
+  .input-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: #475569;
+  }
+
+  .input-group input, .input-group textarea {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .input-group textarea {
+    height: 110px;
+    resize: vertical;
+  }
+
+  /* Right Preview Area */
+  .preview-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .page-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: #475569;
+    margin-bottom: -16px;
+    align-self: flex-start;
+    max-width: 297mm;
+    width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* A4 Landscape Sheet */
+  .a4-sheet {
+    width: 297mm;
+    height: 210mm;
+    background: #ffffff;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding: 10mm 8mm;
+    gap: 0;
+    position: relative;
+  }
+
+  /* 3-Column Styling */
+  .column {
+    padding: 0 7mm;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .column:not(:last-child) {
+    border-right: 1px dashed #cbd5e1; /* Fold guide line */
+  }
+
+  .col-header {
+    text-align: center;
+    font-weight: 700;
+    font-size: 15px;
+    color: #0f172a;
+    border-bottom: 1.5px solid #334155;
+    padding-bottom: 5px;
+    margin-bottom: 8px;
+  }
+
+  .col-content {
+    font-size: 11.5px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    text-align: left;
+    color: #1e293b;
+  }
+
+  /* Cover Column (Front Page Right Column) Special Alignment */
+  .cover-box {
+    border: 2px solid #1e293b;
+    border-radius: 8px;
+    padding: 14px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .cover-title {
+    text-align: center;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.5;
+    border-bottom: 1.5px solid #1e293b;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+  }
+
+  /* Print Styles (No Watermarks, Clean A4 Landscape) */
+  @media print {
+    @page {
+      size: A4 landscape;
+      margin: 0;
+    }
+    body {
+      background: white;
+      height: auto;
+      overflow: visible;
+      display: block;
+    }
+    .sidebar, .page-label {
+      display: none !important;
+    }
+    .preview-area {
+      padding: 0;
+      display: block;
+    }
+    .a4-sheet {
+      box-shadow: none;
+      margin: 0;
+      page-break-after: always;
+      break-after: page;
+    }
+    .a4-sheet:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+    .column:not(:last-child) {
+      border-right: 1px dashed #e2e8f0; /* Light fold mark for printing, change to 'none' if unwanted */
+    }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Left Input Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <h2>A4 3-Column Brochure Maker</h2>
+      <div style="font-size: 12px; opacity: 0.9;">Front Page & Back Page (၃ ခေါက်ချိုး စာစောင်ပြုလုပ်ရန်)</div>
+      <div class="toolbar">
+        <button class="btn btn-print" onclick="window.print()">🖨️ Print / Save as PDF</button>
+        <button class="btn btn-clear" onclick="clearAll()">🗑️ Clear All</button>
+      </div>
+    </div>
+
+    <div class="controls-bar">
+      <div>
+        <label>စာလုံးအရွယ်အစား (Font Size): </label>
+        <input type="number" id="fontSizeControl" value="11.5" step="0.5" min="8" max="18" style="width: 55px; padding: 3px;" onchange="updateStyle()"> px
+      </div>
+      <div>
+        <label><input type="checkbox" id="foldLineCheck" checked onchange="updateStyle()"> ခေါက်ကြောင်းမျဉ်းပြရန်</label>
+      </div>
+    </div>
+
+    <div class="editor-scroll">
+      <!-- FRONT PAGE INPUTS -->
+      <div class="section-title">📄 ရှေ့မျက်နှာစာ (Front Page - Outside)</div>
+      
+      <div class="input-group">
+        <label>Column 1 (ဘယ်ဘက် - အတွင်းခေါက်)</label>
+        <input type="text" id="f1_title" placeholder="ခေါင်းစဉ် (ဥပမာ - လောကဝမ်းမြောက်ဘုရားကြွလာ)" oninput="sync()">
+        <textarea id="f1_body" placeholder="စာသားများ ထည့်ပါ..." oninput="sync()"></textarea>
+      </div>
+
+      <div class="input-group">
+        <label>Column 2 (အလယ် - နောက်ကျောဖုံး)</label>
+        <input type="text" id="f2_title" placeholder="ခေါင်းစဉ် (ဥပမာ - ကျမ်းစာအပြန်အလှန်ဖတ်ရွတ်ခြင်း)" oninput="sync()">
+        <textarea id="f2_body" placeholder="စာသားများ ထည့်ပါ..." oninput="sync()"></textarea>
+      </div>
+
+      <div class="input-group">
+        <label>Column 3 (ညာဘက် - ရှေ့မျက်နှာဖုံး Cover)</label>
+        <input type="text" id="f3_title" placeholder="အသင်းတော် / ပွဲအမည် ခေါင်းစဉ်" oninput="sync()">
+        <textarea id="f3_body" placeholder="ဝတ်ပြုကိုးကွယ်ခြင်း အစီအစဉ်များ..." oninput="sync()"></textarea>
+      </div>
+
+      <!-- BACK PAGE INPUTS -->
+      <div class="section-title">📄 နောက်ကျောဘက် (Back Page - Inside)</div>
+
+      <div class="input-group">
+        <label>Column 1 (ဘယ်ဘက်ခြမ်း)</label>
+        <input type="text" id="b1_title" placeholder="ခေါင်းစဉ်" oninput="sync()">
+        <textarea id="b1_body" placeholder="သီချင်းစာသား / အကြောင်းအရာ..." oninput="sync()"></textarea>
+      </div>
+
+      <div class="input-group">
+        <label>Column 2 (အလယ်ခြမ်း)</label>
+        <input type="text" id="b2_title" placeholder="ခေါင်းစဉ်" oninput="sync()">
+        <textarea id="b2_body" placeholder="သီချင်းစာသား / အကြောင်းအရာ..." oninput="sync()"></textarea>
+      </div>
+
+      <div class="input-group">
+        <label>Column 3 (ညာဘက်ခြမ်း)</label>
+        <input type="text" id="b3_title" placeholder="ခေါင်းစဉ်" oninput="sync()">
+        <textarea id="b3_body" placeholder="သီချင်းစာသား / အကြောင်းအရာ..." oninput="sync()"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right A4 Preview Area -->
+  <div class="preview-area">
+    
+    <!-- PAGE 1: FRONT PAGE -->
+    <div class="page-label">Page 1: Front Page (အပြင်ဘက်ခြမ်း - ညာဘက်အစွန်ဆုံးသည် မျက်နှာဖုံးဖြစ်သည်)</div>
+    <div class="a4-sheet" id="frontSheet">
+      <div class="column">
+        <div class="col-header" id="out_f1_title"></div>
+        <div class="col-content" id="out_f1_body"></div>
+      </div>
+      <div class="column">
+        <div class="col-header" id="out_f2_title"></div>
+        <div class="col-content" id="out_f2_body"></div>
+      </div>
+      <div class="column">
+        <div class="cover-box">
+          <div>
+            <div class="cover-title" id="out_f3_title"></div>
+            <div class="col-content" id="out_f3_body"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE 2: BACK PAGE -->
+    <div class="page-label">Page 2: Back Page (အတွင်းဘက်ခြမ်း)</div>
+    <div class="a4-sheet" id="backSheet">
+      <div class="column">
+        <div class="col-header" id="out_b1_title"></div>
+        <div class="col-content" id="out_b1_body"></div>
+      </div>
+      <div class="column">
+        <div class="col-header" id="out_b2_title"></div>
+        <div class="col-content" id="out_b2_body"></div>
+      </div>
+      <div class="column">
+        <div class="col-header" id="out_b3_title"></div>
+        <div class="col-content" id="out_b3_body"></div>
+      </div>
+    </div>
+
+  </div>
+
+<script>
+  // Sample Data matching your PDF structure
+  const sampleData = {
+    f1_title: "လောကဝမ်းမြောက်ဘုရားကြွလာ",
+    f1_body: `၁) လောကဝမ်းမြောက်ဘုရားကြွလာ၊ မြေကြီးဘုရင်ခံယူ၊
+နှလုံးခပ်သိမ်းနေရာပြင်ထား၊ ကမ္ဘာမြေမိုးဧကျူး၊
+ကမ္ဘာမြေမိုးဧကျူး၊ ကမ္ဘာ ကမ္ဘာမြေမိုးဧကျူး။
+
+၂) မြေကြီးဝမ်းမြောက်၊ ယေရှုစိုးစံ၊ လူများသီချင်းဆိုစေ။
+လယ်ပြင်ပင်လယ်၊ ကျောက်တောင်အသံ၊
+ပြန်၍မြည်ကြကုန်လေ။
+
+၃) နောက်နောင်အပြစ်ဒုက္ခမပွား၊ ဆူးပင်မနှောင့်ယှက်ပြီ၊
+အမင်္ဂလာမှမင်္ဂလာ၊ ထုတ်ဖော်အောင်ကြွလာသည်။
+
+၄) သမ္မာတရားဆုကျေးဇူးဖြင့်၊ လောကအုပ်ချုပ်မူ၏၊
+မေတ္တာတော်ဘုန်းတန်ခိုး သန့်ရှင်း လူတိုင်းကိုသိစေသည်။
+အာမင်။`,
+
+    f2_title: "ကျမ်းစာအပြန်အလှန်ဖတ်ရွတ်ခြင်း\n(ဖိလိပ္ပိသြဝါဒစာ ၄:၄-၉)",
+    f2_body: `သခင်ဘုရား၌ အစဉ်မပြတ်ဝမ်းမြောက်ခြင်းရှိကြလော့။ တဖန်ငါဆိုသည်ကား၊ ဝမ်းမြောက်ကြလော့။
+
+လူအပေါင်းတို့ရှေ့၌ သင်တို့၏ဖြည်းညှင်းခြင်းသဘောကို ထင်ရှားစေကြလော့။ သခင်ဘုရားသည် အနီးအပါး၌ရှိတော်မူ၏။
+
+အဘယ်အမှုကိုမျှ စိုးရိမ်ခြင်းမရှိဘဲ အရာရာ၌ ကျေးဇူးတော်ကိုချီးမွမ်းခြင်းနှင့်တကွ ဆုတောင်းပဌနာပြုသောအားဖြင့် သင်တို့တောင်းပန်လိုသောအရာများတို့ကို ဘုရားသခင်အား ကြားလျှောက်ကြလော့။
+
+ထိုသို့ပြုလျှင် အဘယ်သူမျှကြံ၍မမီနိုင်သော ဘုရားသခင်၏ငြိမ်သက်ခြင်းသည် ယေရှုခရစ်အားဖြင့် သင်တို့၏စိတ်နှလုံးတို့ကို စောင့်မလိမ့်မည်။`,
+
+    f3_title: "သံလွင်တောင်အသင်းတော်\nဝတ်ပြုကိုးကွယ်ခြင်းအစီအစဉ်",
+    f3_body: `သဘာပတိ = ဆရာသန်းဟိန်း
+
+၁။ ဆုတောင်းခြင်း = သဘာပတိ
+၂။ ဓမ္မသီချင်း = အမှတ်စဉ် (၁)
+   (အားလုံးမတ်တပ်ရပ်ရွတ်ဆိုရန်)
+၃။ တမန်တော်တို့၏ယုံကြည်ချက်
+၄။ ကျမ်းစာအပြန်အလှန်ဖတ်ရွတ်ရန် = ဖိလိပ္ပိ ၄:၄-၉
+၅။ အဖွင့်ဆုတောင်းခြင်း = မနော်အဲဝါး
+၆။ အလှူငွေကောက်ခံခြင်းနှင့် ဂုဏ်တော်ချီးမွမ်းခြင်း = လူငယ်အဖွဲ့
+၇။ ဒေသနာကျမ်းစာဖတ်ကြားခြင်း
+၈။ ဒေသနာဝေငှခြင်း = ဆရာသန်းဟိန်း
+၉။ ပွဲတော်မင်္ဂလာပေးခြင်း = ဆရာသန်းဟိန်း
+၁၀။ ဓမ္မသီချင်း = အမှတ်စဉ် (၂)
+၁၁။ ကောင်းကြီးမင်္ဂလာပေးခြင်း = ဆရာဦးသန်းဟိန်း`,
+
+    b1_title: "ခရစ္စမတ်ရက်မြတ်",
+    b1_body: `V1: ဆောင်းနှင်းမြူတွေကြားထဲ သီချင်းလေးသီဆိုရင်းနဲ့
+ချစ်တဲ့ညီအစ်ကိုအပေါင်းအသင်းများဆီကွယ်
+မေတ္တာတွေအပြည့်နဲ့ချစ်ကြင်နာကြမယ်
+ခရစ္စမတ်ရက်မြတ် ဒီအချိန်လေးထဲဝယ်
+
+Cho: ဒီလိုခရစ္စမတ်နေ့လေးကိုမမေ့နဲ့ဦး
+တို့ရဲ့အရှင်ခရစ်တော်ဖွားမြင်လာတဲ့နေ့
+တို့များဆုံတွေ့ကာ သီချင်းလေးအတူဆိုမယ်
+ယေရှုခရစ်ဖွားမြင်လာတာ တို့အတွက်လေ
+
+--- နှုတ်ဆက်သီချင်း ---
+V1: ဒီဇင်ဘာရဲ့ ညချမ်းလေးမှာ ဆုံတယ် တစ်ခါ
+ပြန်ပြီးခွဲခွာရတယ် အို..အဆွေရယ် နှုတ်ဆက်ခဲ့ပါတယ်
+ပျော်ရွှင်စွာရယ် မိသားစုနဲ့ အတူတူပျော်မယ် နှစ်တိုင်းပဲ
+သီဆိုနေရင်း နှုတ်ဆက်ခဲ့ပါတယ်`,
+
+    b2_title: "ပျော်ပါစေခရစ္စမတ်စ်",
+    b2_body: `ခရစ္စမတ်စ်မှာ ပျော်ပါစေ စိတ်ချမ်းမြေ့ကြပါစေ
+အေးစက်လွန်းတဲ့ဆောင်းရာသီ သခင်မွေးနေ့ ရောက်ခဲ့ပြီ
+နားထဲမှာ ချိုမြိန်တဲ့ ခရစ္စမတ်စ်သီချင်းသံလေး
+ကြားမိသူတိုင်း ရှုပ်ထွေးစိတ်တွေ ဖြေပျောက်သွားစေမယ်
+
+ပျော်ပါစေဒီခရစ္စမတ်စ်မှာ အားလုံးပျော်ပါစေ ပျော်ပါစေ
+ဒီဆောင်းညမှာငြိမ်းချမ်းနိုင်ပါစေ
+အမိုက်မှောင်ကမ္ဘာကြီးထဲ မေတ္တာရဲ့အလင်းနဲ့
+သခင်ရဲ့အချစ်နဲ့ လူတိုင်းပျော်ပါစေ`,
+
+    b3_title: "လူတိုင်းအတွက်",
+    b3_body: `V1: ဒီဇင်ဘာနှင်းများကျနေချိန်လေးမှာ
+သိမ်ငယ်စွာလူ့အဖြစ်ခံယူကာ ဘယ်သူမဆို
+သူ့ရဲ့မေတ္တာခံစားကာ ရင်ခွင်မှာ အချစ်တို့ဝေခဲ့တာ
+
+V2: ဂုဏ်တွေကိုနှိမ့်မြင့်လို့ရယ်သူမခွဲပါ
+လူတွေကိုဝမ်းမြောက်ပျော်ရွှင်ဖို့
+ကြင်နာကိုနှလုံးသားထဲခံယူလိုက်ပါ
+သာယာနေ ဆောင်းရဲ့ညလေးမှာ
+
+Cho: ဒီလိုအချစ်မျိုးမှာ ရင်ထဲနူးညံ့ကာ
+ကမ္ဘာမြေတခွင်လုံးမှာ အချစ်များခိုဝင်စီး
+ခုံမင်နေလိုက်ပါ တစ်ခုသောဆောင်းညဟာ
+ခရစ္စမတ် လူတိုင်းအတွက်ပါ`
+  };
+
+  function loadInitialData() {
+    for (let key in sampleData) {
+      document.getElementById(key).value = sampleData[key];
+    }
+    sync();
+  }
+
+  function sync() {
+    const ids = ['f1', 'f2', 'f3', 'b1', 'b2', 'b3'];
+    ids.forEach(id => {
+      const titleVal = document.getElementById(id + '_title').value;
+      const bodyVal = document.getElementById(id + '_body').value;
+      
+      const outTitle = document.getElementById('out_' + id + '_title');
+      const outBody = document.getElementById('out_' + id + '_body');
+      
+      outTitle.innerText = titleVal;
+      outTitle.style.display = titleVal.trim() === '' ? 'none' : 'block';
+      outBody.innerText = bodyVal;
+    });
+  }
+
+  function updateStyle() {
+    const size = document.getElementById('fontSizeControl').value;
+    const showLine = document.getElementById('foldLineCheck').checked;
+    
+    document.querySelectorAll('.col-content').forEach(el => {
+      el.style.fontSize = size + 'px';
+    });
+
+    document.querySelectorAll('.column:not(:last-child)').forEach(el => {
+      el.style.borderRight = showLine ? '1px dashed #cbd5e1' : 'none';
+    });
+  }
+
+  function clearAll() {
+    if(confirm("စာသားအားလုံးကို ရှင်းလင်းမည်လား?")) {
+      const ids = ['f1', 'f2', 'f3', 'b1', 'b2', 'b3'];
+      ids.forEach(id => {
+        document.getElementById(id + '_title').value = '';
+        document.getElementById(id + '_body').value = '';
+      });
+      sync();
+    }
+  }
+
+  window.onload = loadInitialData;
+</script>
+
+</body>
 </html>
